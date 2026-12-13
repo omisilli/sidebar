@@ -59,10 +59,10 @@ Or from CSS, which lets you pick the cascade layer:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.1/index.css" />
 
 <script type="module">
-    import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/dist/index.js";
+    import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.1/dist/index.js";
     import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
 
     initSidebar();
