@@ -1,6 +1,6 @@
 {
     "name": "@plusguard/sidebar",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "Sidebars in up, main and down floors — from any side, with any motion; opened and closed by @plusguard/target-functions, with Lenis or without. Only the middle floor scrolls, so the close, the title and the button at the bottom are always in reach.",
     "type": "module",
     "main": "./dist/index.js",
