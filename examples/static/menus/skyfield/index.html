@@ -1,0 +1,932 @@
+<!doctype html>
+<!-- A custom menu: a whole system on one page — a header, the computer's
+     menu and the phone's. Made-up brand and content. Open by
+     double-clicking: the modules load from jsDelivr. ?lenis and ?bar as on
+     the main example. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Skyfield — sidebar custom menu</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <style>
+            :root {
+                --bg: #f5f5f7;
+                --surface: #ffffff;
+                --ink: #1d1d1f;
+                --muted: #86868b;
+                --soft: #f2f2f2;
+                --line: #ebebeb;
+                --frost: rgb(255 255 255 / 0.8);
+                --ease: ease;
+                color-scheme: light;
+            }
+            :root[data-scheme="dark"] {
+                --bg: #0f0f11;
+                --surface: #19191c;
+                --ink: #ededef;
+                --muted: #8e8e96;
+                --soft: #26262b;
+                --line: #2a2a2f;
+                --frost: rgb(25 25 28 / 0.8);
+                color-scheme: dark;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--ink);
+                background: var(--bg);
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                border: 0;
+                background: none;
+                padding: 0;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            ul {
+                padding: 0;
+                list-style: none;
+            }
+            .icon {
+                flex: none;
+                width: 1.25rem;
+                height: 1.25rem;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.5;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .logo {
+                font-weight: 800;
+                font-size: 1.125rem;
+                letter-spacing: 0.02em;
+                text-transform: lowercase;
+            }
+            .wrap {
+                width: calc(100% - 1.875rem);
+                max-width: 116rem;
+                margin: 0 auto;
+            }
+            @media (width >= 64rem) {
+                .wrap {
+                    width: calc(100% - 4.625rem);
+                }
+            }
+            /* A round pill: the header's Menu and language, the panels' language. */
+            .pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                padding: 0.5rem 0.95rem 0.45rem 0.75rem;
+                border-radius: 999px;
+                font-size: 0.875rem;
+                font-weight: 300;
+                background: var(--soft);
+                transition: background-color 0.3s;
+            }
+            .round {
+                display: inline-grid;
+                place-items: center;
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 50%;
+                background: var(--soft);
+                transition: background-color 0.3s;
+            }
+            .round .icon {
+                width: 1rem;
+                height: 1rem;
+                stroke-width: 2;
+            }
+            @media (hover: hover) {
+                .pill:hover,
+                .round:hover {
+                    background: color-mix(in srgb, var(--ink) 10%, transparent);
+                }
+            }
+
+            /* ---------- The header ----------
+               One header, three states, written by the script below:
+               top    — over the hero, see-through, white;
+               hidden — scrolled down: out of sight;
+               shown  — scrolled back up, past 400px: frosted, lower.
+               On a computer it frosts under the mouse too. */
+            .hd {
+                --hd-h: 4.25rem;
+                position: fixed;
+                inset: 0 0 auto;
+                z-index: 200;
+                color: #fff;
+                transition:
+                    translate 0.4s var(--ease),
+                    background-color 0.3s,
+                    color 0.3s;
+            }
+            .hd-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: var(--hd-h);
+                transition: height 0.4s var(--ease);
+            }
+            .hd .pill {
+                background: rgb(255 255 255 / 0.25);
+            }
+            .hd-nav,
+            .hd-lang {
+                display: none;
+            }
+            .hd[data-hd="hidden"]:not(:has(:focus-visible)) {
+                translate: 0 -100%;
+            }
+            .hd[data-hd="shown"],
+            .hd:has(:focus-visible) {
+                --hd-h: 3.5rem;
+                color: var(--ink);
+                background: var(--frost);
+                backdrop-filter: saturate(180%) blur(20px);
+                box-shadow: 0 1px 0 var(--line);
+            }
+            .hd[data-hd="shown"] .pill,
+            .hd:has(:focus-visible) .pill {
+                background: var(--soft);
+            }
+            @media (width >= 64rem) {
+                .hd {
+                    --hd-h: 5.875rem;
+                }
+                .hd[data-hd="shown"],
+                .hd:has(:focus-visible) {
+                    --hd-h: 2.875rem;
+                }
+                .hd-row {
+                    display: grid;
+                    grid-template-columns: 1fr auto 1fr;
+                }
+                .hd-nav {
+                    display: flex;
+                    gap: 0.25rem;
+                }
+                .hd-nav button {
+                    position: relative;
+                    padding: 0.625rem;
+                    font-size: 0.875rem;
+                    font-weight: 300;
+                    opacity: 0.85;
+                }
+                .hd-nav button::after {
+                    content: "";
+                    position: absolute;
+                    bottom: 0;
+                    left: 50%;
+                    width: 3px;
+                    height: 3px;
+                    border-radius: 50%;
+                    background: currentColor;
+                    translate: -50% 0;
+                    opacity: 0;
+                }
+                .hd-lang {
+                    display: inline-flex;
+                    justify-self: end;
+                }
+                .hd-menu {
+                    display: none;
+                }
+            }
+            @media (hover: hover) and (width >= 64rem) {
+                .hd:hover {
+                    color: var(--ink);
+                    background: var(--frost);
+                    backdrop-filter: saturate(180%) blur(20px);
+                }
+                .hd:hover .pill {
+                    background: var(--soft);
+                }
+                .hd-nav button:hover {
+                    opacity: 1;
+                }
+                .hd-nav button:hover::after {
+                    opacity: 1;
+                }
+            }
+
+            /* ---------- The page ---------- */
+            .hero {
+                display: grid;
+                align-content: end;
+                min-height: 100svh;
+                padding-bottom: 3rem;
+                color: #fff;
+                background:
+                    radial-gradient(120% 70% at 50% 100%, #f3a35c55, transparent 60%),
+                    radial-gradient(60% 40% at 50% 62%, #ffd9a644, transparent 70%),
+                    linear-gradient(#0b1020, #1b2440 55%, #3a3550);
+            }
+            .hero h1 {
+                max-width: 34rem;
+                font-size: clamp(1.75rem, 5vw, 3.25rem);
+                line-height: 1.1;
+                letter-spacing: -0.02em;
+                font-weight: 600;
+            }
+            .hero p {
+                margin-top: 1rem;
+                max-width: 30rem;
+                opacity: 0.75;
+            }
+            .intro {
+                padding: 4rem 0 2rem;
+            }
+            .intro h2 {
+                font-size: 1.5rem;
+                letter-spacing: -0.01em;
+            }
+            .intro p {
+                max-width: 44rem;
+                margin-top: 0.75rem;
+                color: var(--muted);
+            }
+            .intro code {
+                font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+                padding: 0.1em 0.35em;
+                border-radius: 0.3em;
+                background: var(--soft);
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 1.25rem;
+            }
+            .row a,
+            .scheme {
+                font-size: 0.85rem;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+            }
+            .row [aria-current="true"] {
+                color: var(--bg);
+                background: var(--ink);
+                border-color: var(--ink);
+            }
+            .scheme {
+                display: inline-flex;
+                gap: 0.25rem;
+                margin-top: 1.25rem;
+                padding: 0.25rem;
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                border-radius: 999px;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--ink);
+            }
+            .cards {
+                display: grid;
+                gap: 1rem;
+                padding: 2rem 0 6rem;
+            }
+            @media (width >= 48rem) {
+                .cards {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            @media (width >= 80rem) {
+                .cards {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+            .card {
+                display: grid;
+                align-content: end;
+                min-height: 22rem;
+                padding: 1.5rem;
+                border-radius: 1.25rem;
+                color: #fff;
+                background: linear-gradient(160deg, #26314f, #0e1324);
+            }
+            .card:nth-child(3n + 2) {
+                background: linear-gradient(160deg, #3d4a32, #141a10);
+            }
+            .card:nth-child(3n) {
+                background: linear-gradient(160deg, #4a3a2c, #1a120c);
+            }
+            .card h3 {
+                font-size: 1.25rem;
+            }
+            .card p {
+                opacity: 0.75;
+                font-size: 0.95rem;
+            }
+            .foot {
+                padding: 2rem 0;
+                border-top: 1px solid var(--line);
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+
+            /* ---------- The computer's menu ----------
+               From the left: up (logo, close), main (titles | their
+               links — only it scrolls), down (social links, language).
+               A phone's sidebars stay closed from 64rem; this one is the
+               other way round: closed below 64rem, open from there. */
+            .pc,
+            .pcshade {
+                --pg-target-stay-closed: true;
+            }
+            @media (width >= 64rem) {
+                .pc,
+                .pcshade {
+                    --pg-target-stay-closed: false;
+                }
+            }
+            .pc {
+                --pg-sidebar-from: left;
+                --pg-sidebar-width: min(100%, 37rem);
+                background: var(--surface);
+                border-right: 1px solid var(--line);
+            }
+            .pcshade {
+                --pg-sidebar-shade: var(--frost);
+                backdrop-filter: saturate(180%) blur(20px);
+            }
+            .pc-up {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 5.875rem;
+                padding: 0 1.5rem;
+                border-bottom: 1px solid var(--line);
+            }
+            .pc-main {
+                display: grid;
+                grid-template-columns: 18rem minmax(0, 1fr);
+            }
+            .pc-tabs {
+                padding: 1.2rem 1.5rem 1.5rem;
+                border-right: 1px solid var(--line);
+            }
+            .pc-tabs button {
+                padding: 0.5rem 0;
+                font-size: 1.5rem;
+                font-weight: 500;
+                color: var(--muted);
+                transition: color 0.15s ease-in-out;
+            }
+            .pc-tabs button[aria-expanded="true"] {
+                color: var(--ink);
+            }
+            .pc-links {
+                padding: 1.2rem 1.5rem 1.5rem;
+            }
+            .pc-links[data-pg-target-active="false"] {
+                display: none;
+            }
+            .pc-links a {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.375rem 0;
+                font-size: 1.1875rem;
+                font-weight: 500;
+                color: var(--muted);
+                transition: color 0.15s ease-in-out;
+            }
+            .pc-links .icon {
+                width: 1.125rem;
+                height: 1.125rem;
+            }
+            .pc-links [aria-current="page"] {
+                color: var(--ink);
+            }
+            .pc-down {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                height: 4.375rem;
+                padding: 0 1.5rem;
+                border-top: 1px solid var(--line);
+            }
+            .social {
+                display: flex;
+                gap: 0.9rem;
+            }
+            .social .round {
+                width: 2rem;
+                height: 2rem;
+            }
+            .social .icon {
+                width: 0.875rem;
+                height: 0.875rem;
+                stroke-width: 1.75;
+            }
+            @media (hover: hover) {
+                .pc-tabs button:hover,
+                .pc-links a:hover {
+                    color: var(--ink);
+                }
+            }
+
+            /* ---------- The phone's menu ----------
+               The whole screen, from the right; every step the same, with
+               a back row and a close for all — they share "mall". From
+               64rem they stay closed: the package's default. */
+            .mob {
+                --pg-sidebar-width: 100%;
+                background: var(--surface);
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.5);
+            }
+            .mob-up {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                height: 4.25rem;
+                padding: 0 0.9375rem;
+                border-bottom: 1px solid var(--line);
+            }
+            .mob-tools {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .mob-back {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.25rem;
+                font-size: 1.125rem;
+                font-weight: 600;
+            }
+            .mob-list {
+                padding: 0.75rem 0.9375rem 1.5rem;
+            }
+            .mob-list :is(a, button) {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                padding: 0.6rem 0;
+                font-size: 1.75rem;
+                font-weight: 500;
+                text-align: left;
+            }
+            .mob-list .icon {
+                color: var(--muted);
+            }
+            .mob-list.small :is(a, button) {
+                font-size: 1.25rem;
+                color: var(--muted);
+            }
+            .mob-list.small [aria-current="page"] {
+                color: var(--ink);
+            }
+
+            /* ---------- The language ----------
+               From the right, on both: on a computer from the header or
+               the menu's bottom, on a phone from the menu's top. Over the
+               menus. */
+            .lang,
+            .langshade {
+                --pg-target-stay-closed: false;
+                --pg-sidebar-layer: 320;
+            }
+            .lang {
+                --pg-sidebar-width: min(85vw, 20.3125rem);
+                background: var(--surface);
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.5);
+            }
+            .lang .pc-up {
+                height: 4.25rem;
+            }
+            @media (width >= 64rem) {
+                .lang .pc-up {
+                    height: 5.875rem;
+                }
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- The header. Each title opens the computer's menu at its own tab;
+             the phone's Menu opens the phone's. Which is there is CSS: the
+             titles and the language from 64rem, Menu below it. -->
+        <header class="hd" data-hd="top">
+            <div class="wrap hd-row">
+                <a href="#" class="logo">skyfield</a>
+                <nav class="hd-nav" aria-label="Main">
+                    <button type="button" data-pg-target-functions="open-pc close-pctab-except-pcsolutions open-pcsolutions">Solutions</button>
+                    <button type="button" data-pg-target-functions="open-pc close-pctab-except-pccompany open-pccompany">Company</button>
+                    <button type="button" data-pg-target-functions="open-pc close-pctab-except-pcpress open-pcpress">Press</button>
+                    <button type="button" data-pg-target-functions="open-pc close-pctab-except-pccareer open-pccareer">Career</button>
+                    <button type="button" data-pg-target-functions="open-pc close-pctab-except-pcsupport open-pcsupport">Support</button>
+                    <button type="button" data-pg-target-functions="open-pc close-pctab-except-pccontact open-pccontact">Contact</button>
+                </nav>
+                <button type="button" class="pill hd-lang" data-pg-target-functions="open-lang">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7M9 3v2c0 4.418-2.239 8-5 8M5 9c0 2.144 2.952 3.908 6.7 4M12 20l4-9 4 9M19.1 18h-6.2" /></svg>
+                    English
+                </button>
+                <button type="button" class="pill hd-menu" data-pg-target-functions="open-mob">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                    Menu
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="wrap">
+                    <h1>Drones for the field, the farm and the frontier.</h1>
+                    <p>Made-up brand, made-up words: a page to hold a header and two menus.</p>
+                </div>
+            </section>
+
+            <section class="intro wrap">
+                <h2>One header, two menus</h2>
+                <p>
+                    On a computer, a title in the header opens the menu from the left at its own tab, and the titles
+                    in it change their links under the mouse — <code>data-pg-sidebar-hover</code>. On a phone, Menu
+                    opens the whole screen, step by step. Each is closed where it does not belong:
+                    <code>--pg-target-stay-closed</code>. Scroll down: the header goes; scroll back up past 400px: it
+                    comes back, frosted.
+                </p>
+                <div class="row" aria-label="Scrolling">
+                    <a id="lenis-off" href="?">The browser's own scroll</a>
+                    <a id="lenis-on" href="?lenis">With Lenis</a>
+                </div>
+                <div class="row" aria-label="Scrollbar">
+                    <a id="bar-off" href="?">The browser's own bar</a>
+                    <a id="bar-on" href="?bar">With @plusguard/scrollbar</a>
+                </div>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                    <button type="button" data-scheme-choice="system">System</button>
+                    <button type="button" data-scheme-choice="light">Light</button>
+                    <button type="button" data-scheme-choice="dark">Dark</button>
+                </div>
+            </section>
+
+            <section class="cards wrap" aria-label="Solutions">
+                <article class="card"><h3>Farming</h3><p>Spraying and mapping over wide fields.</p></article>
+                <article class="card"><h3>Cargo</h3><p>Heavy loads to where roads do not go.</p></article>
+                <article class="card"><h3>Mapping</h3><p>Ground surveys in an afternoon.</p></article>
+                <article class="card"><h3>Inspection</h3><p>Towers, bridges and lines, up close.</p></article>
+                <article class="card"><h3>Public safety</h3><p>Eyes in the air for the people on the ground.</p></article>
+                <article class="card"><h3>Test flight</h3><p>Fly one before you choose.</p></article>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <div class="wrap">© Skyfield — a made-up brand for an example. <a href="../../">← All sidebars</a></div>
+        </footer>
+
+        <!-- ========== The computer's menu ========== -->
+        <nav
+            class="pc"
+            aria-label="Menu"
+            data-pg-target="pc"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="pc-up">
+                <a href="#" class="logo">skyfield</a>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-pc"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main class="pc-main">
+                <!-- The titles: a press or the mouse shows their links. -->
+                <ul class="pc-tabs">
+                    <li><button type="button" data-pg-sidebar-hover data-pg-target-functions="close-pctab-except-pcsolutions open-pcsolutions" aria-controls="pc-solutions">Solutions</button></li>
+                    <li><button type="button" data-pg-sidebar-hover data-pg-target-functions="close-pctab-except-pccompany open-pccompany" aria-controls="pc-company">Company</button></li>
+                    <li><button type="button" data-pg-sidebar-hover data-pg-target-functions="close-pctab-except-pcpress open-pcpress" aria-controls="pc-press">Press</button></li>
+                    <li><button type="button" data-pg-sidebar-hover data-pg-target-functions="close-pctab-except-pccareer open-pccareer" aria-controls="pc-career">Career</button></li>
+                    <li><button type="button" data-pg-sidebar-hover data-pg-target-functions="close-pctab-except-pcsupport open-pcsupport" aria-controls="pc-support">Support</button></li>
+                    <li><button type="button" data-pg-sidebar-hover data-pg-target-functions="close-pctab-except-pccontact open-pccontact" aria-controls="pc-contact">Contact</button></li>
+                    <li><button type="button" data-pg-sidebar-hover data-pg-target-functions="close-pctab-except-pcpolicies open-pcpolicies" aria-controls="pc-policies">Policies</button></li>
+                </ul>
+                <div>
+                    <ul class="pc-links" id="pc-solutions" data-pg-target="pcsolutions pctab" data-pg-target-active="true">
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Farming</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Cargo</a></li>
+                        <li><a href="#" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Mapping</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Inspection</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Public safety</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Test flight</a></li>
+                    </ul>
+                    <ul class="pc-links" id="pc-company" data-pg-target="pccompany pctab" data-pg-target-active="false">
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>About us</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Our story</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Working with us</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Partners</a></li>
+                    </ul>
+                    <ul class="pc-links" id="pc-press" data-pg-target="pcpress pctab" data-pg-target-active="false">
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>News</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Press kit</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Media contacts</a></li>
+                    </ul>
+                    <ul class="pc-links" id="pc-career" data-pg-target="pccareer pctab" data-pg-target-active="false">
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Open roles</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Internships</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Life at Skyfield</a></li>
+                    </ul>
+                    <ul class="pc-links" id="pc-support" data-pg-target="pcsupport pctab" data-pg-target-active="false">
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Help center</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Flying safely</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>No-fly zones</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Repairs</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Downloads</a></li>
+                    </ul>
+                    <ul class="pc-links" id="pc-contact" data-pg-target="pccontact pctab" data-pg-target-active="false">
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Offices</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Find a dealer</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Become a dealer</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Write to us</a></li>
+                    </ul>
+                    <ul class="pc-links" id="pc-policies" data-pg-target="pcpolicies pctab" data-pg-target-active="false">
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Privacy</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Legal notice</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Cookies</a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>Trust center</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div data-pg-sidebar-down class="pc-down">
+                <ul class="social" aria-label="Follow us">
+                    <li><a href="#" class="round" aria-label="Write to us"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></a></li>
+                    <li><a href="#" class="round" aria-label="Call us"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg></a></li>
+                    <li><a href="#" class="round" aria-label="Chat"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l1.3-3.9A9 8 0 1 1 7.7 19L3 20" /></svg></a></li>
+                    <li><a href="#" class="round" aria-label="Videos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" /><path d="m10 9 5 3-5 3z" /></svg></a></li>
+                    <li><a href="#" class="round" aria-label="Photos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M16.5 7.5v.01" /></svg></a></li>
+                </ul>
+                <button type="button" class="pill" data-pg-target-functions="open-lang">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7M9 3v2c0 4.418-2.239 8-5 8M5 9c0 2.144 2.952 3.908 6.7 4M12 20l4-9 4 9M19.1 18h-6.2" /></svg>
+                    English
+                </button>
+            </div>
+        </nav>
+        <div class="pcshade" data-pg-target="pc" data-pg-target-active="false" data-pg-target-functions="close-pc" data-pg-sidebar-backdrop></div>
+
+        <!-- ========== The phone's menu ==========
+             Every level shares "mall": the close shuts them all. -->
+        <nav
+            class="mob"
+            aria-label="Menu"
+            data-pg-target="mob mall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="mob-up">
+                <a href="#" class="logo">skyfield</a>
+                <div class="mob-tools">
+                    <button type="button" class="pill" data-pg-target-functions="open-lang">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7M9 3v2c0 4.418-2.239 8-5 8M5 9c0 2.144 2.952 3.908 6.7 4M12 20l4-9 4 9M19.1 18h-6.2" /></svg>
+                        English
+                    </button>
+                    <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+                </div>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list">
+                    <li><button type="button" data-pg-target-functions="open-msolutions">Solutions <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-mcompany">Company <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-mpress">Press <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-mcareer">Career <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-msupport">Support <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+        </nav>
+        <section class="mob" aria-label="Solutions" data-pg-target="msolutions mall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="mob-up">
+                <button type="button" class="mob-back" data-pg-target-functions="close-msolutions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Solutions</button>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#">Farming</a></li>
+                    <li><a href="#">Cargo</a></li>
+                    <li><a href="#" aria-current="page">Mapping</a></li>
+                    <li><a href="#">Inspection</a></li>
+                    <li><a href="#">Public safety</a></li>
+                    <li><a href="#">Test flight</a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="mob" aria-label="Company" data-pg-target="mcompany mall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="mob-up">
+                <button type="button" class="mob-back" data-pg-target-functions="close-mcompany"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Company</button>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#">About us</a></li>
+                    <li><a href="#">Our story</a></li>
+                    <li><a href="#">Working with us</a></li>
+                    <li><a href="#">Partners</a></li>
+                    <li><a href="#">Privacy</a></li>
+                    <li><a href="#">Legal notice</a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="mob" aria-label="Press" data-pg-target="mpress mall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="mob-up">
+                <button type="button" class="mob-back" data-pg-target-functions="close-mpress"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Press</button>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#">News</a></li>
+                    <li><a href="#">Press kit</a></li>
+                    <li><a href="#">Media contacts</a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="mob" aria-label="Career" data-pg-target="mcareer mall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="mob-up">
+                <button type="button" class="mob-back" data-pg-target-functions="close-mcareer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Career</button>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#">Open roles</a></li>
+                    <li><a href="#">Internships</a></li>
+                    <li><a href="#">Life at Skyfield</a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="mob" aria-label="Support" data-pg-target="msupport mall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="mob-up">
+                <button type="button" class="mob-back" data-pg-target-functions="close-msupport"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Support</button>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#">Help center</a></li>
+                    <li><a href="#">Flying safely</a></li>
+                    <li><a href="#">No-fly zones</a></li>
+                    <li><a href="#">Repairs</a></li>
+                    <li><a href="#">Downloads</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ========== The language: on both, over the menus ========== -->
+        <section
+            class="lang"
+            aria-label="Language"
+            data-pg-target="lang"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="pc-up">
+                <strong>Select language</strong>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-lang"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#" hreflang="en" lang="en" aria-current="page">English</a></li>
+                    <li><a href="#" hreflang="tr" lang="tr">Türkçe</a></li>
+                    <li><a href="#" hreflang="de" lang="de">Deutsch</a></li>
+                    <li><a href="#" hreflang="fr" lang="fr">Français</a></li>
+                    <li><a href="#" hreflang="es" lang="es">Español</a></li>
+                    <li><a href="#" hreflang="ar" lang="ar">العربية</a></li>
+                </ul>
+            </div>
+        </section>
+        <div class="langshade" data-pg-target="lang" data-pg-target-active="false" data-pg-target-functions="close-lang" data-pg-sidebar-backdrop></div>
+
+        <script type="module">
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
+            import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+
+            // ?bar: one bar for the page, one beside each panel's main floor.
+            const strip = (scrolls) =>
+                `<div data-pg-scrollbar="${scrolls}"><div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div></div>`;
+            if (query.has("bar")) {
+                document.body.insertAdjacentHTML("afterbegin", strip(""));
+                document.querySelectorAll("[data-pg-sidebar-main]").forEach((main) => {
+                    const panel = main.closest("[data-pg-sidebar]");
+                    main.id ||= `${panel.getAttribute("data-pg-target").split(" ")[0]}-main`;
+                    main.insertAdjacentHTML("afterend", strip(`#${main.id}`));
+                });
+            }
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true, autoToggle: true });
+            }
+
+            initSidebar(); // first: a sidebar the address opens is on its side
+            initTargetFunctions();
+
+            if (query.has("bar")) {
+                const { initScrollbar } = await import("https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/dist/index.js");
+                initScrollbar();
+            }
+
+            // The header: over the hero at the top; out of sight going down;
+            // back, frosted, going up past 400px. The page's, not the package's.
+            const header = document.querySelector(".hd");
+            let last = scrollY;
+            const place = () => {
+                const y = scrollY;
+                header.dataset.hd = y <= 10 ? "top" : y < last && y > 400 ? "shown" : y === last ? header.dataset.hd : "hidden";
+                last = y;
+            };
+            addEventListener("scroll", place, { passive: true });
+            place();
+
+            // The switches keep the rest of the address.
+            const link = (id, key, on) => {
+                const next = new URLSearchParams(query);
+                if (on) next.set(key, "");
+                else next.delete(key);
+                const a = document.getElementById(id);
+                a.href = "?" + next.toString().replace(/=(&|$)/g, "$1");
+                if (query.has(key) === on) a.setAttribute("aria-current", "true");
+            };
+            link("lenis-off", "lenis", false);
+            link("lenis-on", "lenis", true);
+            link("bar-off", "bar", false);
+            link("bar-on", "bar", true);
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,182 @@
+/*
+ * sidebar — the CSS half: a panel that comes in from a side of the screen.
+ * Opening and closing are @plusguard/target-functions' — this only says
+ * where the panel is, how it comes, and how its floors are laid.
+ *
+ *   <aside data-pg-target="menu" data-pg-target-active="false"
+ *          data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+ *       <div data-pg-sidebar-up>…stays at the top…</div>
+ *       <div data-pg-sidebar-main>…scrolls…</div>
+ *       <div data-pg-sidebar-down>…stays at the bottom…</div>
+ *   </aside>
+ *   <div data-pg-target="menu" data-pg-target-active="false"
+ *        data-pg-target-functions="close-menu" data-pg-sidebar-backdrop></div>
+ *
+ * The floors: the panel is a three-row grid — up, main, down. Only main
+ * scrolls; up and down are as tall as what is in them. A floor left out
+ * takes no room. A scrollbar of @plusguard/scrollbar put in the panel,
+ * beside main, lies along main alone.
+ *
+ * Panels opened over one another: the later in the page lies on top.
+ *
+ *   --pg-sidebar-from        right · left · top · bottom (right) — read by
+ *                            the script, so a media query may change it
+ *   --pg-sidebar-width       its width (left and right: min(85vw, 22rem);
+ *                            top and bottom: 100%)
+ *   --pg-sidebar-align       top and bottom, narrower than the screen: the
+ *                            edge it keeps to — start · center · end (end);
+ *                            read by the script
+ *   --pg-sidebar-height      top and bottom: its height (auto: as tall as
+ *                            what is in it, at most the screen)
+ *   --pg-sidebar-top         room left above it — a header that stays (0)
+ *   --pg-sidebar-shift       how far it travels, of its own size (100%:
+ *                            from out of sight; 0: in place)
+ *   --pg-sidebar-scale       its size as it starts (1)
+ *   --pg-sidebar-fade        its opacity as it starts (1)
+ *   --pg-sidebar-origin      the point it grows from (its side)
+ *   --pg-sidebar-duration    in and out (0.5s)
+ *   --pg-sidebar-easing      (ease)
+ *   --pg-sidebar-layer       its z-index; the backdrop one below (300)
+ *   --pg-sidebar-shade       the backdrop (rgb(0 0 0 / 0.3))
+ *
+ * From 64rem on, a sidebar and its backdrop stay closed — target-functions'
+ * --pg-target-stay-closed (3.3.0 on): a phone's menu has no place on a
+ * computer. One open as the window widens closes, its scroll lock with it.
+ * One that belongs on a computer too — a cart, a filter — says so, the
+ * panel and its backdrop both:
+ *
+ *   .cart, .cart-backdrop { --pg-target-stay-closed: false; }
+ *
+ * Its look — ground, shadow, what is in it — is the page's: the ground
+ * here weighs nothing (:where), a class of the page's wins.
+ */
+
+[data-pg-sidebar] {
+    --_shift: var(--pg-sidebar-shift, 100%);
+    --_top: var(--pg-sidebar-top, 0px);
+    position: fixed;
+    z-index: var(--pg-sidebar-layer, 300);
+    top: var(--_top);
+    right: 0;
+    bottom: auto;
+    left: auto;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    box-sizing: border-box;
+    width: var(--pg-sidebar-width, min(85vw, 22rem));
+    max-width: 100%;
+    height: calc(100dvh - var(--_top));
+    max-height: calc(100dvh - var(--_top));
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    transform-origin: var(--pg-sidebar-origin, right center);
+    translate: var(--_shift) 0;
+    scale: var(--pg-sidebar-scale, 1);
+    opacity: var(--pg-sidebar-fade, 1);
+    visibility: hidden;
+    transition-property: translate, scale, opacity, visibility;
+    transition-duration: var(--pg-sidebar-duration, 0.5s);
+    transition-timing-function: var(--pg-sidebar-easing, ease);
+}
+:where([data-pg-sidebar]) {
+    color: CanvasText;
+    background: Canvas;
+}
+
+/* Left. */
+[data-pg-sidebar][data-pg-sidebar-from="left"] {
+    right: auto;
+    left: 0;
+    transform-origin: var(--pg-sidebar-origin, left center);
+    translate: calc(-1 * var(--_shift)) 0;
+}
+
+/* Top and bottom: the screen's width, as tall as what is in them. One
+   narrower keeps to its edge. */
+[data-pg-sidebar]:is([data-pg-sidebar-from="top"], [data-pg-sidebar-from="bottom"]) {
+    right: 0;
+    left: 0;
+    width: var(--pg-sidebar-width, 100%);
+    height: var(--pg-sidebar-height, auto);
+    margin-inline: auto 0;
+}
+[data-pg-sidebar][data-pg-sidebar-align="start"]:is([data-pg-sidebar-from="top"], [data-pg-sidebar-from="bottom"]) {
+    margin-inline: 0 auto;
+}
+[data-pg-sidebar][data-pg-sidebar-align="center"]:is([data-pg-sidebar-from="top"], [data-pg-sidebar-from="bottom"]) {
+    margin-inline: auto;
+}
+[data-pg-sidebar][data-pg-sidebar-from="top"] {
+    transform-origin: var(--pg-sidebar-origin, center top);
+    translate: 0 calc(-1 * var(--_shift));
+}
+[data-pg-sidebar][data-pg-sidebar-from="bottom"] {
+    top: auto;
+    bottom: 0;
+    transform-origin: var(--pg-sidebar-origin, center bottom);
+    translate: 0 var(--_shift);
+}
+
+/* Open — target-functions' state. */
+[data-pg-sidebar][data-pg-target-active="true"] {
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+    visibility: visible;
+}
+
+/* The floors: up, main, down — each in its own row, whatever the order in
+   the markup; one left out takes no room. Only main scrolls. */
+[data-pg-sidebar-up] {
+    grid-row: 1;
+}
+[data-pg-sidebar-main] {
+    grid-row: 2;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+[data-pg-sidebar-down] {
+    grid-row: 3;
+}
+/* @plusguard/scrollbar's strip, beside main: positioned in main's row, so
+   it runs along main alone, never over up or down. Both lines named — an
+   absolutely positioned item's "auto" end is the panel's edge. */
+[data-pg-sidebar] > [data-pg-scrollbar] {
+    grid-row: 2 / 3;
+    grid-column: 1 / 2;
+}
+
+/* The backdrop: under the panel, over the page; a press on it closes. */
+[data-pg-sidebar-backdrop] {
+    position: fixed;
+    z-index: calc(var(--pg-sidebar-layer, 300) - 1);
+    inset: var(--pg-sidebar-top, 0px) 0 0;
+    background: var(--pg-sidebar-shade, rgb(0 0 0 / 0.3));
+    opacity: 0;
+    visibility: hidden;
+    transition-property: opacity, visibility;
+    transition-duration: var(--pg-sidebar-duration, 0.5s);
+    transition-timing-function: var(--pg-sidebar-easing, ease);
+}
+[data-pg-sidebar-backdrop][data-pg-target-active="true"] {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* On a computer, closed — target-functions' --pg-target-stay-closed. */
+@media (width >= 64rem) {
+    :where([data-pg-sidebar], [data-pg-sidebar-backdrop]) {
+        --pg-target-stay-closed: true;
+    }
+}
+
+/* Reduced motion: it shows and goes, nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+    [data-pg-sidebar],
+    [data-pg-sidebar-backdrop] {
+        transition-duration: 0s;
+    }
+}

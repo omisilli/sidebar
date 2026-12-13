@@ -1,0 +1,967 @@
+<!doctype html>
+<!-- A custom menu: a whole system on one page — a header, the computer's
+     menu and the phone's. Made-up brand and content. The header and the
+     menus are the brand's dark; the colour switch changes the page. Open by
+     double-clicking: the modules load from jsDelivr. ?lenis and ?bar as on
+     the main example. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Velmo — sidebar custom menu</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <style>
+            :root {
+                --bg: #f4f2ef;
+                --surface: #ffffff;
+                --ink: #1b1a19;
+                --muted: #85817c;
+                --line: #e6e2dc;
+                --dark: #151515;
+                --dark-2: #181818;
+                --dim: #999;
+                --hd-h: 3.125rem;
+                color-scheme: light;
+            }
+            :root[data-scheme="dark"] {
+                --bg: #101010;
+                --surface: #1a1a1a;
+                --ink: #ededed;
+                --muted: #8f8b86;
+                --line: #2a2a2a;
+                color-scheme: dark;
+            }
+            @media (width >= 64rem) {
+                :root {
+                    --hd-h: 2.5rem;
+                }
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--ink);
+                background: var(--bg);
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                border: 0;
+                background: none;
+                padding: 0;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            ul {
+                padding: 0;
+                list-style: none;
+            }
+            .icon {
+                flex: none;
+                width: 1.25rem;
+                height: 1.25rem;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.5;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .logo {
+                font-weight: 800;
+                font-size: 1.125rem;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+            }
+            .wrap {
+                width: calc(100% - 1.875rem);
+                max-width: 116rem;
+                margin: 0 auto;
+            }
+            @media (width >= 64rem) {
+                .wrap {
+                    width: calc(100% - 3.5rem);
+                }
+            }
+            .pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                padding: 0.45rem 0.9rem 0.4rem 0.7rem;
+                border-radius: 999px;
+                font-size: 0.8125rem;
+                letter-spacing: 0.04em;
+                background: rgb(255 255 255 / 0.15);
+                transition: background-color 0.3s;
+            }
+            .round {
+                display: inline-grid;
+                place-items: center;
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 50%;
+                border: 2px solid rgb(255 255 255 / 0.4);
+                transition: background-color 0.3s;
+            }
+            .round .icon {
+                width: 1rem;
+                height: 1rem;
+                stroke-width: 2;
+            }
+            @media (hover: hover) {
+                .pill:hover,
+                .round:hover {
+                    background: rgb(75 75 75 / 0.7);
+                }
+            }
+
+            /* ---------- The header: always there, the brand's dark ---------- */
+            .hd {
+                position: fixed;
+                inset: 0 0 auto;
+                z-index: 200;
+                color: #fff;
+                background: var(--dark-2);
+            }
+            .hd-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: var(--hd-h);
+            }
+            .hd-left {
+                display: flex;
+                align-items: center;
+                gap: 2.1875rem;
+            }
+            .hd-nav,
+            .hd-lang {
+                display: none;
+            }
+            @media (width >= 64rem) {
+                .hd-nav {
+                    display: flex;
+                    gap: 3.125rem;
+                }
+                .hd-nav button {
+                    position: relative;
+                    padding: 0.3125rem 0;
+                    font-size: 0.75rem;
+                    line-height: 1;
+                    letter-spacing: 1px;
+                    text-transform: uppercase;
+                }
+                .hd-nav button::after {
+                    content: "";
+                    position: absolute;
+                    inset: auto 0 0;
+                    height: 1.5px;
+                    background: currentColor;
+                    scale: 0 1;
+                    transition: scale 0.25s ease;
+                }
+                .hd-lang {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.35rem;
+                    font-size: 0.75rem;
+                    letter-spacing: 1px;
+                    text-transform: uppercase;
+                }
+                .hd-menu {
+                    display: none;
+                }
+            }
+            @media (hover: hover) and (width >= 64rem) {
+                .hd-nav button:hover::after {
+                    scale: 1 1;
+                }
+            }
+
+            /* ---------- The page ---------- */
+            .hero {
+                display: grid;
+                align-content: end;
+                min-height: 100svh;
+                padding: calc(var(--hd-h) + 2rem) 0 3rem;
+                color: #fff;
+                background:
+                    radial-gradient(70% 45% at 65% 70%, #b0703f66, transparent 70%),
+                    radial-gradient(40% 30% at 30% 40%, #e2c9a522, transparent 70%),
+                    linear-gradient(#1c1915, #2b231c 60%, #15120f);
+            }
+            .hero h1 {
+                max-width: 36rem;
+                font-size: clamp(1.75rem, 5vw, 3.25rem);
+                line-height: 1.1;
+                letter-spacing: -0.02em;
+                font-weight: 500;
+            }
+            .hero p {
+                margin-top: 1rem;
+                max-width: 30rem;
+                opacity: 0.7;
+            }
+            .intro {
+                padding: 4rem 0 2rem;
+            }
+            .intro h2 {
+                font-size: 1.5rem;
+                letter-spacing: -0.01em;
+            }
+            .intro p {
+                max-width: 46rem;
+                margin-top: 0.75rem;
+                color: var(--muted);
+            }
+            .intro code {
+                font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+                padding: 0.1em 0.35em;
+                border-radius: 0.3em;
+                background: color-mix(in srgb, var(--ink) 8%, transparent);
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 1.25rem;
+            }
+            .row a,
+            .scheme {
+                font-size: 0.85rem;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+            }
+            .row [aria-current="true"] {
+                color: var(--bg);
+                background: var(--ink);
+                border-color: var(--ink);
+            }
+            .scheme {
+                display: inline-flex;
+                gap: 0.25rem;
+                margin-top: 1.25rem;
+                padding: 0.25rem;
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                border-radius: 999px;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--ink);
+            }
+            .cards {
+                display: grid;
+                gap: 1rem;
+                padding: 2rem 0 6rem;
+            }
+            @media (width >= 48rem) {
+                .cards {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            @media (width >= 80rem) {
+                .cards {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+            .card {
+                display: grid;
+                align-content: end;
+                min-height: 22rem;
+                padding: 1.5rem;
+                color: #fff;
+                background: linear-gradient(160deg, hsl(var(--h) 25% 32%), hsl(var(--h) 20% 12%));
+            }
+            .card h3 {
+                font-size: 1.125rem;
+                font-weight: 500;
+                letter-spacing: 0.02em;
+            }
+            .card p {
+                opacity: 0.7;
+                font-size: 0.95rem;
+            }
+            .foot {
+                padding: 2rem 0;
+                border-top: 1px solid var(--line);
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+
+            /* ---------- The computer's menu ----------
+               The whole screen, in place: it only comes in (0.3s). Its one
+               floor is main, laid as columns — the rail, then the pane the
+               header's title chose: categories, their products, a picture.
+               Each column scrolls on its own. Closed below 64rem, open from
+               there — the other way round from a phone's sidebar. */
+            .gpc {
+                --pg-target-stay-closed: true;
+                --pg-sidebar-from: left;
+                --pg-sidebar-width: 100%;
+                --pg-sidebar-shift: 0%;
+                --pg-sidebar-fade: 0;
+                --pg-sidebar-duration: 0.3s;
+                color: #fff;
+                background: var(--dark);
+            }
+            @media (width >= 64rem) {
+                .gpc {
+                    --pg-target-stay-closed: false;
+                }
+            }
+            .gpc > [data-pg-sidebar-main] {
+                display: grid;
+                grid-template-columns: 4.375rem minmax(0, 1fr);
+                overflow: hidden;
+            }
+            .g-rail {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 1.5rem;
+                padding-top: 1.5rem;
+                background: var(--dark-2);
+                translate: -100% 0;
+            }
+            .g-rail .logo {
+                writing-mode: vertical-rl;
+                text-orientation: upright;
+                letter-spacing: 0.15em;
+                font-size: 1rem;
+            }
+            .g-panes {
+                position: relative;
+                min-height: 0;
+            }
+            .g-pane {
+                position: absolute;
+                inset: 0;
+                display: grid;
+                grid-template-columns: 20rem 21.875rem minmax(0, 1fr);
+            }
+            .g-pane[data-pg-target-active="false"] {
+                display: none;
+            }
+            .g-col {
+                min-height: 0;
+                overflow: hidden auto;
+                overscroll-behavior: contain;
+            }
+            .g-col1 {
+                padding: 2.5rem 3.125rem 3rem 2.1875rem;
+                background: var(--dark);
+            }
+            .g-col2 {
+                padding: 5.0625rem 3.125rem 3rem 2.1875rem;
+                background: var(--dark-2);
+            }
+            .g-title {
+                font-size: 0.6875rem;
+                letter-spacing: 2px;
+                color: var(--dim);
+            }
+            .g-list {
+                display: grid;
+                gap: 1.3125rem;
+                margin-top: 1.875rem;
+            }
+            .g-prods {
+                margin-top: 0;
+            }
+            .g-prods[data-pg-target-active="false"] {
+                display: none;
+            }
+            .g-list a {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                font-size: 1rem;
+                font-weight: 300;
+                line-height: 1.7;
+                color: var(--dim);
+                transition: color 0.3s ease;
+            }
+            .g-list a[aria-expanded="true"],
+            .g-list a[aria-current="page"] {
+                color: #fff;
+            }
+            .g-chev {
+                width: 0.5rem;
+                height: 1rem;
+                fill: currentColor;
+            }
+            @media (hover: hover) {
+                .g-list a:hover {
+                    color: #fff;
+                }
+            }
+            /* No products open — "All products", or a pane without them:
+               the picture takes their room. */
+            .g-pane:not(:has(.g-prods[data-pg-target-active="true"])) .g-col2 {
+                display: none;
+            }
+            .g-pane:not(:has(.g-prods[data-pg-target-active="true"])) .g-media {
+                grid-column: 2 / 4;
+            }
+            .g-media {
+                position: relative;
+                overflow: hidden;
+                background: var(--dark-2);
+            }
+            .g-media-in {
+                position: absolute;
+                inset: 0;
+            }
+            /* A picture: a made-up one, of colour. The one shown grows
+               slowly as it comes in; the one leaving goes at once. */
+            .g-shot {
+                position: absolute;
+                inset: 0;
+                display: grid;
+                place-items: end start;
+                /* Room for the 1.1 it grows to. */
+                padding: 4.5rem 5.5rem;
+                background:
+                    radial-gradient(55% 45% at 60% 62%, hsl(var(--h) 45% 48% / 0.75), transparent 70%),
+                    linear-gradient(160deg, hsl(var(--h) 22% 24%), hsl(var(--h) 18% 9%));
+                opacity: 0;
+                visibility: hidden;
+                scale: 1;
+            }
+            .g-shot span {
+                font-size: clamp(2rem, 4vw, 4rem);
+                font-weight: 200;
+                letter-spacing: -0.02em;
+                color: rgb(255 255 255 / 0.35);
+            }
+            .g-shot[data-pg-target-active="true"],
+            .g-shot[data-still] {
+                z-index: 1;
+                opacity: 1;
+                visibility: inherit; /* hidden with the menu */
+                scale: 1.1;
+                transition:
+                    opacity 0.9s ease,
+                    visibility 0.9s ease,
+                    scale 0.9s ease;
+            }
+
+            /* Coming in, one after another: the rail slides from the left,
+               the categories rise, then the products and the picture. Going
+               out, all at once. */
+            .g-rise,
+            .g-media-in {
+                opacity: 0;
+                translate: 0 2.1875rem;
+            }
+            .g-media-in {
+                translate: none;
+            }
+            .gpc[data-pg-target-active="true"] .g-rail {
+                translate: 0 0;
+                transition: translate 0.3s ease 0.1s;
+            }
+            .gpc[data-pg-target-active="true"] :is(.g-rise, .g-media-in) {
+                opacity: 1;
+                translate: 0 0;
+                transition:
+                    opacity 0.9s ease 0.4s,
+                    translate 0.9s ease 0.4s;
+            }
+            .gpc[data-pg-target-active="true"] :is(.g-col2 .g-rise, .g-media-in) {
+                transition-delay: 0.7s;
+            }
+
+            /* ---------- The phone's menu ----------
+               The whole screen, from the right, dark; every step the same,
+               a back row and a close for all — they share "mall". From
+               64rem they stay closed: the package's default. */
+            .mob {
+                --pg-sidebar-width: 100%;
+                color: #fff;
+                background: var(--dark);
+            }
+            .mob-up {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                height: 4.0625rem;
+                padding: 0 0.9375rem;
+                border-bottom: 1px solid rgb(255 255 255 / 0.08);
+            }
+            .mob-tools {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .mob-back {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.25rem;
+                font-size: 1.125rem;
+                font-weight: 500;
+            }
+            .mob-list {
+                padding: 0.75rem 0.9375rem 1.5rem;
+            }
+            .mob-list :is(a, button) {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                padding: 0.7rem 0;
+                font-size: 1.5rem;
+                font-weight: 300;
+                text-align: left;
+            }
+            .mob-list .icon {
+                color: var(--dim);
+            }
+            .mob-list.small :is(a, button) {
+                font-size: 1.125rem;
+                color: var(--dim);
+            }
+            @media (hover: hover) {
+                .mob-list.small a:hover {
+                    color: #fff;
+                }
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- The header. Each title opens the computer's menu at its own pane;
+             the phone's Menu opens the phone's. Which is there is CSS. -->
+        <header class="hd">
+            <div class="wrap hd-row">
+                <div class="hd-left">
+                    <a href="#" class="logo">velmo</a>
+                    <nav class="hd-nav" aria-label="Main">
+                    <button type="button" data-pg-target-functions="open-gpc close-gpane-except-gproducts open-gproducts">Products</button>
+                    <button type="button" data-pg-target-functions="open-gpc close-gpane-except-gcorporate open-gcorporate">Corporate</button>
+                    <button type="button" data-pg-target-functions="open-gpc close-gpane-except-gguides open-gguides">Guides</button>
+                    <button type="button" data-pg-target-functions="open-gpc close-gpane-except-gsupport open-gsupport">Support</button>
+                    </nav>
+                </div>
+                <button type="button" class="hd-lang" data-pg-target-functions="open-gpc close-gpane-except-glanguage open-glanguage"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7M9 3v2c0 4.418-2.239 8-5 8M5 9c0 2.144 2.952 3.908 6.7 4M12 20l4-9 4 9M19.1 18h-6.2" /></svg> English</button>
+                <button type="button" class="pill hd-menu" data-pg-target-functions="open-mob">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                    Menu
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="wrap">
+                    <h1>Timeless furniture, made for the rooms you live in.</h1>
+                    <p>Made-up brand, made-up words: a page to hold a header and two menus.</p>
+                </div>
+            </section>
+
+            <section class="intro wrap">
+                <h2>A menu of columns</h2>
+                <p>
+                    On a computer, a title in the header opens the whole screen at its own pane. Pass the mouse over a
+                    category: its products come in beside it, and the picture changes; over a product, its picture.
+                    "All products" has no list — the picture takes its room, by <code>:has()</code>. A category's list
+                    and picture share its name, so one <code>open-…</code> shows both;
+                    <code>data-pg-sidebar-hover</code> runs it under the mouse. On a phone, Menu opens the whole
+                    screen, dark, step by step. The header and the menus keep the brand's dark; the switch changes the
+                    page.
+                </p>
+                <div class="row" aria-label="Scrolling">
+                    <a id="lenis-off" href="?">The browser's own scroll</a>
+                    <a id="lenis-on" href="?lenis">With Lenis</a>
+                </div>
+                <div class="row" aria-label="Scrollbar">
+                    <a id="bar-off" href="?">The browser's own bar</a>
+                    <a id="bar-on" href="?bar">With @plusguard/scrollbar</a>
+                </div>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                    <button type="button" data-scheme-choice="system">System</button>
+                    <button type="button" data-scheme-choice="light">Light</button>
+                    <button type="button" data-scheme-choice="dark">Dark</button>
+                </div>
+            </section>
+
+            <section class="cards wrap" aria-label="Collections">
+                <article class="card" style="--h: 28"><h3>Sofas</h3><p>Deep seats for long evenings.</p></article>
+                <article class="card" style="--h: 200"><h3>Corner systems</h3><p>Room for everyone, in any corner.</p></article>
+                <article class="card" style="--h: 140"><h3>Outdoor furniture</h3><p>Metal frames that stay out all year.</p></article>
+                <article class="card" style="--h: 12"><h3>Showrooms</h3><p>Sit on them before you choose.</p></article>
+                <article class="card" style="--h: 45"><h3>Fabric guide</h3><p>What each cloth is good for.</p></article>
+                <article class="card" style="--h: 330"><h3>Care guide</h3><p>Keep them as they came.</p></article>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <div class="wrap">© Velmo — a made-up brand for an example. <a href="../../">← All sidebars</a></div>
+        </footer>
+
+        <!-- ========== The computer's menu ==========
+             One floor, main: the rail and the panes. Each pane is a target
+             of "gpane"; the header's title opens its own. -->
+        <nav
+            class="gpc"
+            aria-label="Menu"
+            data-pg-target="gpc"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-main>
+                <div class="g-rail">
+                    <a href="#" class="logo">velmo</a>
+                    <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-gpc"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+                </div>
+                <div class="g-panes">
+                    <section class="g-pane" aria-label="Products" data-pg-target="gproducts gpane" data-pg-target-active="true">
+                            <div class="g-col g-col1">
+                                <div class="g-rise">
+                                    <span class="g-title">PRODUCTS</span>
+                                    <ul class="g-list">
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gprod close-gimgp-except-gall open-gall">All products <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gprod-except-gsofas close-gimgp-except-gsofas open-gsofas">Sofas <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gprod-except-gcorner close-gimgp-except-gcorner open-gcorner">Corner systems <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gprod-except-goutdoor close-gimgp-except-goutdoor open-goutdoor">Outdoor furniture <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="g-col g-col2">
+                                <div class="g-rise">
+                                <ul class="g-list g-prods" data-pg-target="gsofas gprod" data-pg-target-active="false">
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgp-except-gaster open-gaster">Aster sofa</a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgp-except-gbrio open-gbrio">Brio sofa</a></li>
+                                </ul>
+                                <ul class="g-list g-prods" data-pg-target="gcorner gprod" data-pg-target-active="false">
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgp-except-gcorso open-gcorso">Corso corner</a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgp-except-gdune open-gdune">Dune corner</a></li>
+                                </ul>
+                                <ul class="g-list g-prods" data-pg-target="goutdoor gprod" data-pg-target-active="false">
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgp-except-gm70 open-gm70">Metal sofa 70 cm</a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgp-except-gm120 open-gm120">Metal sofa 120 cm</a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgp-except-gm140 open-gm140">Metal sofa 140 cm</a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgp-except-gset211 open-gset211">Metal lounge set 2+1+1</a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgp-except-gset22 open-gset22">Metal lounge set 2+2</a></li>
+                                </ul>
+                                </div>
+                            </div>
+                            <div class="g-media">
+                                <div class="g-media-in">
+                                    <div class="g-shot" data-pg-target="gall gimgp" data-pg-target-active="true" style="--h: 28"><span>All products</span></div>
+                                    <div class="g-shot" data-pg-target="gsofas gimgp" data-pg-target-active="false" style="--h: 18"><span>Sofas</span></div>
+                                    <div class="g-shot" data-pg-target="gaster gimgp" data-pg-target-active="false" style="--h: 200"><span>Aster sofa</span></div>
+                                    <div class="g-shot" data-pg-target="gbrio gimgp" data-pg-target-active="false" style="--h: 140"><span>Brio sofa</span></div>
+                                    <div class="g-shot" data-pg-target="gcorner gimgp" data-pg-target-active="false" style="--h: 35"><span>Corner systems</span></div>
+                                    <div class="g-shot" data-pg-target="gcorso gimgp" data-pg-target-active="false" style="--h: 12"><span>Corso corner</span></div>
+                                    <div class="g-shot" data-pg-target="gdune gimgp" data-pg-target-active="false" style="--h: 210"><span>Dune corner</span></div>
+                                    <div class="g-shot" data-pg-target="goutdoor gimgp" data-pg-target-active="false" style="--h: 160"><span>Outdoor furniture</span></div>
+                                    <div class="g-shot" data-pg-target="gm70 gimgp" data-pg-target-active="false" style="--h: 190"><span>Metal sofa 70 cm</span></div>
+                                    <div class="g-shot" data-pg-target="gm120 gimgp" data-pg-target-active="false" style="--h: 45"><span>Metal sofa 120 cm</span></div>
+                                    <div class="g-shot" data-pg-target="gm140 gimgp" data-pg-target-active="false" style="--h: 25"><span>Metal sofa 140 cm</span></div>
+                                    <div class="g-shot" data-pg-target="gset211 gimgp" data-pg-target-active="false" style="--h: 100"><span>Metal lounge set 2+1+1</span></div>
+                                    <div class="g-shot" data-pg-target="gset22 gimgp" data-pg-target-active="false" style="--h: 330"><span>Metal lounge set 2+2</span></div>
+                                </div>
+                            </div>
+                    </section>
+                    <section class="g-pane" aria-label="Corporate" data-pg-target="gcorporate gpane" data-pg-target-active="false">
+                            <div class="g-col g-col1">
+                                <div class="g-rise">
+                                    <span class="g-title">CORPORATE</span>
+                                    <ul class="g-list">
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgc-except-gabout open-gabout">About us <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgc-except-gstory open-gstory">Our story <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgc-except-gshowrooms open-gshowrooms">Showrooms <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgc-except-gcare open-gcare">Sustainability <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="g-media">
+                                <div class="g-media-in">
+                                    <div class="g-shot" data-pg-target="gabout gimgc" data-pg-target-active="true" style="--h: 260"><span>About us</span></div>
+                                    <div class="g-shot" data-pg-target="gstory gimgc" data-pg-target-active="false" style="--h: 60"><span>Our story</span></div>
+                                    <div class="g-shot" data-pg-target="gshowrooms gimgc" data-pg-target-active="false" style="--h: 0"><span>Showrooms</span></div>
+                                    <div class="g-shot" data-pg-target="gcare gimgc" data-pg-target-active="false" style="--h: 220"><span>Sustainability</span></div>
+                                </div>
+                            </div>
+                    </section>
+                    <section class="g-pane" aria-label="Guides" data-pg-target="gguides gpane" data-pg-target-active="false">
+                            <div class="g-col g-col1">
+                                <div class="g-rise">
+                                    <span class="g-title">GUIDES</span>
+                                    <ul class="g-list">
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgg-except-gcareguide open-gcareguide">Care guide <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgg-except-gfabric open-gfabric">Fabric guide <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgg-except-gassembly open-gassembly">Assembly <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgg-except-gwarranty open-gwarranty">Warranty <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="g-media">
+                                <div class="g-media-in">
+                                    <div class="g-shot" data-pg-target="gcareguide gimgg" data-pg-target-active="true" style="--h: 300"><span>Care guide</span></div>
+                                    <div class="g-shot" data-pg-target="gfabric gimgg" data-pg-target-active="false" style="--h: 80"><span>Fabric guide</span></div>
+                                    <div class="g-shot" data-pg-target="gassembly gimgg" data-pg-target-active="false" style="--h: 170"><span>Assembly</span></div>
+                                    <div class="g-shot" data-pg-target="gwarranty gimgg" data-pg-target-active="false" style="--h: 240"><span>Warranty</span></div>
+                                </div>
+                            </div>
+                    </section>
+                    <section class="g-pane" aria-label="Support" data-pg-target="gsupport gpane" data-pg-target-active="false">
+                            <div class="g-col g-col1">
+                                <div class="g-rise">
+                                    <span class="g-title">SUPPORT</span>
+                                    <ul class="g-list">
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgs-except-gfaq open-gfaq">Questions <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgs-except-gdelivery open-gdelivery">Delivery <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgs-except-greturns open-greturns">Returns <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    <li><a href="#" data-pg-sidebar-hover data-pg-target-functions="close-gimgs-except-gcontact open-gcontact">Contact <svg class="g-chev" viewBox="0 0 8 16" aria-hidden="true"><path d="M7.268 9.547 0 16l4-8-4-8 7.268 6.453C7.715 6.82 8 7.377 8 8s-.285 1.18-.732 1.547z" /></svg></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="g-media">
+                                <div class="g-media-in">
+                                    <div class="g-shot" data-pg-target="gfaq gimgs" data-pg-target-active="true" style="--h: 120"><span>Questions</span></div>
+                                    <div class="g-shot" data-pg-target="gdelivery gimgs" data-pg-target-active="false" style="--h: 15"><span>Delivery</span></div>
+                                    <div class="g-shot" data-pg-target="greturns gimgs" data-pg-target-active="false" style="--h: 280"><span>Returns</span></div>
+                                    <div class="g-shot" data-pg-target="gcontact gimgs" data-pg-target-active="false" style="--h: 50"><span>Contact</span></div>
+                                </div>
+                            </div>
+                    </section>
+                    <section class="g-pane" aria-label="Language" data-pg-target="glanguage gpane" data-pg-target-active="false">
+                            <div class="g-col g-col1">
+                                <div class="g-rise">
+                                    <span class="g-title">LANGUAGE</span>
+                                    <ul class="g-list">
+                                    <li><a href="#" hreflang="en" lang="en" aria-current="page">English</a></li>
+                                    <li><a href="#" hreflang="tr" lang="tr">Türkçe</a></li>
+                                    <li><a href="#" hreflang="de" lang="de">Deutsch</a></li>
+                                    <li><a href="#" hreflang="fr" lang="fr">Français</a></li>
+                                    <li><a href="#" hreflang="ar" lang="ar">العربية</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="g-media">
+                                <div class="g-media-in">
+                                    <div class="g-shot" data-still style="--h: 30"><span>Velmo</span></div>
+                                </div>
+                            </div>
+                    </section>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ========== The phone's menu ==========
+             Every level shares "mall": the close shuts them all. -->
+        <nav
+            class="mob"
+            aria-label="Menu"
+            data-pg-target="mob mall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="mob-up">
+                <a href="#" class="logo">velmo</a>
+                <div class="mob-tools">
+                    <button type="button" class="pill" data-pg-target-functions="open-mlanguage"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7M9 3v2c0 4.418-2.239 8-5 8M5 9c0 2.144 2.952 3.908 6.7 4M12 20l4-9 4 9M19.1 18h-6.2" /></svg> English</button>
+                    <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+                </div>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list">
+                    <li><button type="button" data-pg-target-functions="open-mproducts">Products <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-mcorporate">Corporate <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-mguides">Guides <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-msupport">Support <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                </ul>
+            </div>
+        </nav>
+        <section class="mob" aria-label="Products" data-pg-target="mproducts mall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="mob-up">
+                <button type="button" class="mob-back" data-pg-target-functions="close-mproducts"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Products</button>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#">All products</a></li>
+                    <li><a href="#">Sofas</a></li>
+                    <li><a href="#">Corner systems</a></li>
+                    <li><a href="#">Outdoor furniture</a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="mob" aria-label="Corporate" data-pg-target="mcorporate mall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="mob-up">
+                <button type="button" class="mob-back" data-pg-target-functions="close-mcorporate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Corporate</button>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#">About us</a></li>
+                    <li><a href="#">Our story</a></li>
+                    <li><a href="#">Showrooms</a></li>
+                    <li><a href="#">Sustainability</a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="mob" aria-label="Guides" data-pg-target="mguides mall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="mob-up">
+                <button type="button" class="mob-back" data-pg-target-functions="close-mguides"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Guides</button>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#">Care guide</a></li>
+                    <li><a href="#">Fabric guide</a></li>
+                    <li><a href="#">Assembly</a></li>
+                    <li><a href="#">Warranty</a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="mob" aria-label="Support" data-pg-target="msupport mall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="mob-up">
+                <button type="button" class="mob-back" data-pg-target-functions="close-msupport"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Support</button>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#">Questions</a></li>
+                    <li><a href="#">Delivery</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="mob" aria-label="Select language" data-pg-target="mlanguage mall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="mob-up">
+                <button type="button" class="mob-back" data-pg-target-functions="close-mlanguage"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Select language</button>
+                <button type="button" class="round" aria-label="Close" data-pg-target-functions="close-mall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="mob-list small">
+                    <li><a href="#">English</a></li>
+                    <li><a href="#">Türkçe</a></li>
+                    <li><a href="#">Deutsch</a></li>
+                    <li><a href="#">Français</a></li>
+                    <li><a href="#">العربية</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <script type="module">
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
+            import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+
+            // ?bar: one bar for the page, one beside each panel's main floor.
+            const strip = (scrolls) =>
+                `<div data-pg-scrollbar="${scrolls}"><div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div></div>`;
+            if (query.has("bar")) {
+                document.body.insertAdjacentHTML("afterbegin", strip(""));
+                document.querySelectorAll("[data-pg-sidebar-main]").forEach((main) => {
+                    const panel = main.closest("[data-pg-sidebar]");
+                    main.id ||= `${panel.getAttribute("data-pg-target").split(" ")[0]}-main`;
+                    main.insertAdjacentHTML("afterend", strip(`#${main.id}`));
+                });
+            }
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true, autoToggle: true });
+            }
+
+            initSidebar(); // first: a sidebar the address opens is on its side
+            initTargetFunctions();
+
+            if (query.has("bar")) {
+                const { initScrollbar } = await import("https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/dist/index.js");
+                initScrollbar();
+            }
+
+
+            // The switches keep the rest of the address.
+            const link = (id, key, on) => {
+                const next = new URLSearchParams(query);
+                if (on) next.set(key, "");
+                else next.delete(key);
+                const a = document.getElementById(id);
+                a.href = "?" + next.toString().replace(/=(&|$)/g, "$1");
+                if (query.has(key) === on) a.setAttribute("aria-current", "true");
+            };
+            link("lenis-off", "lenis", false);
+            link("lenis-on", "lenis", true);
+            link("bar-off", "bar", false);
+            link("bar-on", "bar", true);
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,1725 @@
+<!doctype html>
+<!-- Open by double-clicking: the modules load from jsDelivr, not from
+     ../dist. ?lenis runs the page on Lenis, ?bar puts @plusguard/scrollbar
+     on the page and in every panel — together or apart. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>sidebar — example</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/index.css" />
+        <!-- Both touch nothing until their script runs: ?bar, ?lenis. Lenis's
+             is loaded before it starts — autoToggle listens to it. -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <style>
+            :root {
+                --bg: #f6f6f4;
+                --surface: #ffffff;
+                --fg: #18181b;
+                --muted: #6b6b72;
+                --line: #e4e4e0;
+                --accent: #2f5bea;
+                --on-accent: #ffffff;
+                --code-bg: #f0f0ec;
+                --shadow: 0 12px 40px rgb(0 0 0 / 0.12);
+                --ease: cubic-bezier(0.22, 1, 0.36, 1);
+                --bar: 4.25rem;
+                color-scheme: light;
+
+            }
+            /* Dark: as the switch says — or the system, its default. */
+            :root[data-scheme="dark"] {
+                --bg: #111113;
+                --surface: #1b1b1f;
+                --fg: #ededef;
+                --muted: #9a9aa3;
+                --line: #2c2c31;
+                --accent: #7c9cff;
+                --on-accent: #0d0d10;
+                --code-bg: #26262b;
+                --shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+                color-scheme: dark;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--fg);
+                background: var(--bg);
+            }
+            code {
+                font:
+                    0.85em/1.4 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    monospace;
+                background: var(--code-bg);
+                padding: 0.15em 0.4em;
+                border-radius: 0.35em;
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.55rem 1rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+                transition:
+                    border-color 0.15s,
+                    background 0.15s;
+            }
+            @media (hover: hover) {
+                .btn:hover {
+                    border-color: var(--muted);
+                }
+            }
+            /* The top bar's buttons fill while their drawer is open. Only
+               theirs: "Open all" opens several things, and is "expanded"
+               whenever any of them is open — no look of its own for that. */
+            .bar .btn[aria-expanded="true"] {
+                background: var(--accent);
+                border-color: var(--accent);
+                color: var(--on-accent);
+            }
+
+            /* Top bar */
+            .bar {
+                position: sticky;
+                top: 0;
+                z-index: 10;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                height: var(--bar);
+                padding: 0 1.25rem;
+                background: color-mix(in srgb, var(--bg) 85%, transparent);
+                backdrop-filter: blur(10px);
+                border-bottom: 1px solid var(--line);
+            }
+            .brand {
+                font-weight: 700;
+                letter-spacing: -0.01em;
+            }
+
+            /* Page */
+            main {
+                max-width: 46rem;
+                margin: 0 auto;
+                padding: 3rem 1.25rem 6rem;
+            }
+            h1 {
+                font-size: clamp(2rem, 6vw, 3rem);
+                line-height: 1.1;
+                letter-spacing: -0.03em;
+            }
+            h2 {
+                font-size: 1.1rem;
+                margin: 3rem 0 1rem;
+            }
+            .lead {
+                margin-top: 1rem;
+                color: var(--muted);
+                font-size: 1.1rem;
+            }
+            .demo {
+                display: grid;
+                gap: 0.75rem;
+                padding: 0;
+            }
+            .demo li {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
+                padding: 1rem 1.25rem;
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: 0.9rem;
+                list-style: none;
+            }
+            .demo p {
+                color: var(--muted);
+                font-size: 0.9rem;
+            }
+            .tips li {
+                margin: 0.4rem 0 0 1.25rem;
+                color: var(--muted);
+            }
+            .filler {
+                height: 60vh;
+                margin-top: 3rem;
+                border: 1px dashed var(--line);
+                border-radius: 0.9rem;
+                display: grid;
+                place-items: center;
+                color: var(--muted);
+            }
+
+            .sub {
+                margin: 2rem 0 0.5rem;
+                font-size: 1rem;
+            }
+            .tips strong {
+                color: var(--fg);
+            }
+
+            /* A switch, run by targetFunctions itself: its box is a target,
+               the buttons open and close it, and the page reads its state. */
+            .switch {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+                font-size: 0.9rem;
+                color: var(--muted);
+            }
+            .switch[data-pg-target-active="true"] .on,
+            .switch[data-pg-target-active="false"] .off {
+                background: var(--fg);
+                border-color: var(--fg);
+                color: var(--bg);
+            }
+            /* The colour-scheme switch. */
+            .scheme {
+                display: inline-flex;
+                width: fit-content;
+                gap: 0.25rem;
+                margin-top: 1rem;
+                padding: 0.25rem;
+                border: 1px solid var(--line);
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                margin: 0;
+                border: 0;
+                border-radius: 999px;
+                font: inherit;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+                background: none;
+                cursor: pointer;
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                align-items: center;
+                margin-top: 1.5rem;
+            }
+            .row a {
+                font-size: 0.85rem;
+                color: inherit;
+                text-decoration: none;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+            }
+            .row [aria-current="true"] {
+                background: var(--fg);
+                color: var(--bg);
+                border-color: var(--fg);
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--fg);
+            }
+
+            /* ---------- Sidebars: sidebar.css, one panel per kind ---------- */
+
+            /* It grows — a shop's phone menu: the whole screen, over the
+               page's header, from 95% in 0.2s; nothing travels. Its own top
+               row, with the menu's button, stands in for the header. The
+               whole panel scrolls, its buttons with the list. */
+            .grow,
+            .step {
+                --s-ink: #225358;
+                --s-gold: #a38f56;
+                --s-line: #e4e4e4;
+                --s-ground: #ffffff;
+                font-family: Roboto, system-ui, sans-serif;
+                color: var(--s-ink);
+                background: var(--s-ground);
+            }
+            :root[data-scheme="dark"] :is(.grow, .step) {
+                --s-ink: #8cc3c8;
+                --s-gold: #c2ad72;
+                --s-line: var(--line);
+                --s-ground: var(--surface);
+            }
+            .grow {
+                --pg-sidebar-from: top;
+                --pg-sidebar-height: 100dvh;
+                --pg-sidebar-shift: 0;
+                --pg-sidebar-scale: 0.95;
+                --pg-sidebar-fade: 0;
+                --pg-sidebar-duration: 0.2s;
+                --pg-sidebar-easing: cubic-bezier(0, 0, 0.2, 1);
+            }
+            /* Its steps further: from the right, the whole screen, over the
+               header, in 0.5s; the back row stays, the list scrolls. */
+            .step {
+                --pg-sidebar-width: 100%;
+                --pg-sidebar-layer: 500;
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.75);
+            }
+
+            /* The menu's own button, as it looks while the menu is open. */
+            .s-top {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                height: var(--bar);
+                padding: 0 15px;
+                border-bottom: 1px solid var(--s-line);
+            }
+            .s-menu {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                height: 2.5rem;
+                padding: 0 1rem 0 0.75rem;
+                border: 0;
+                border-radius: 55px;
+                font-size: 0.875rem;
+                font-weight: 500;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                color: #fff;
+                background: var(--s-ink);
+            }
+            :root[data-scheme="dark"] .s-menu {
+                color: var(--s-ground);
+            }
+            .s-list {
+                padding: 0;
+                list-style: none;
+            }
+            .s-list li {
+                border-bottom: 1px solid var(--s-line);
+            }
+            .s-list :is(a, button) {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 7px;
+                width: 100%;
+                min-height: 77px;
+                padding: 19px 15px 17px;
+                border: 0;
+                font: 400 20px/1.3 Roboto, system-ui, sans-serif;
+                text-align: left;
+                color: inherit;
+                text-decoration: none;
+                background: none;
+            }
+            .s-list .s-left {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+            }
+            .s-back {
+                display: flex;
+                align-items: center;
+                gap: 3px;
+                width: 100%;
+                height: var(--bar);
+                padding: 0 15px 0 5px;
+                border: 0;
+                border-bottom: 1px solid var(--s-line);
+                font: 400 21px/1 Roboto, system-ui, sans-serif;
+                color: inherit;
+                background: none;
+            }
+            .s-chevron,
+            .s-back svg {
+                flex: none;
+                width: 40px;
+                height: 40px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.5;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .s-back svg {
+                width: 36px;
+                height: 36px;
+            }
+            .s-globe {
+                width: 24px;
+                height: 24px;
+                fill: currentColor;
+            }
+            .s-buttons {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+                padding: 19px 15px 21px;
+            }
+            .s-buttons a {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                padding: 12px 19px;
+                border-radius: 55px;
+                font-size: 16px;
+                line-height: 1;
+                color: #fff;
+                text-decoration: none;
+                background: var(--s-ink);
+            }
+            .s-buttons a.s-gold {
+                background: var(--s-gold);
+            }
+            :root[data-scheme="dark"] .s-buttons a {
+                color: var(--s-ground);
+            }
+            .s-buttons svg {
+                width: 24px;
+                height: 24px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.5;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            @media (width >= 40rem) {
+                .s-buttons {
+                    flex-flow: row wrap;
+                    justify-content: center;
+                }
+            }
+            @media (hover: hover) {
+                .s-list :is(a, button):hover,
+                .s-back:hover {
+                    background: color-mix(in srgb, var(--s-ink) 6%, transparent);
+                }
+            }
+
+            /* ---------- The other kinds: the page's own colours ---------- */
+
+            .k-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                height: var(--bar);
+                padding: 0 0.5rem 0 1.25rem;
+                border-bottom: 1px solid var(--line);
+            }
+            .k-head:has(.k-back) {
+                padding-left: 0.25rem;
+            }
+            .k-logo {
+                color: inherit;
+                text-decoration: none;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+            .k-tools {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+            .k-x,
+            .k-lang,
+            .k-back {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                height: 2.75rem;
+                border: 0;
+                background: none;
+            }
+            .k-x {
+                justify-content: center;
+                width: 2.75rem;
+                border-radius: 50%;
+            }
+            .k-lang {
+                padding: 0 0.6rem;
+                border-radius: 999px;
+                font-size: 0.9rem;
+            }
+            .k-back {
+                padding: 0 0.75rem 0 0.25rem;
+                font-size: 1.125rem;
+                font-weight: 600;
+            }
+            .k-icon,
+            .k-chevron {
+                flex: none;
+                width: 1.5rem;
+                height: 1.5rem;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.5;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .k-list {
+                padding: 0;
+                list-style: none;
+            }
+            .k-list li {
+                border-bottom: 1px solid var(--line);
+            }
+            .k-list :is(a, button) {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                width: 100%;
+                min-height: 3.75rem;
+                padding: 0.75rem 1.25rem;
+                border: 0;
+                font-size: 1.0625rem;
+                text-align: left;
+                color: inherit;
+                text-decoration: none;
+                background: none;
+            }
+            .k-list [aria-current="page"] {
+                font-weight: 700;
+                color: var(--accent);
+            }
+            @media (hover: hover) {
+                .k-list :is(a, button):hover,
+                .k-x:hover,
+                .k-lang:hover,
+                .k-back:hover {
+                    background: color-mix(in srgb, var(--fg) 6%, transparent);
+                }
+            }
+
+            /* The whole screen, step by step: every level from the right,
+               the whole screen; each has its back row and a close for all. */
+            .full {
+                --pg-sidebar-width: 100%;
+                background: var(--surface);
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.75);
+            }
+            .full .k-list :is(a, button) {
+                min-height: 4.5rem;
+                font-size: 1.375rem;
+            }
+
+            /* A booking form: its title stays, the form scrolls, the total
+               and the button stay at the bottom. On a computer too. */
+            .book,
+            .bookshade,
+            .terms {
+                --pg-target-stay-closed: false;
+            }
+            .book,
+            .terms {
+                --pg-sidebar-width: min(100%, 26rem);
+                background: var(--surface);
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.75);
+            }
+            .terms {
+                --pg-sidebar-layer: 310;
+            }
+            .k-title {
+                display: grid;
+                line-height: 1.25;
+            }
+            .k-title small {
+                color: var(--muted);
+            }
+            .k-form {
+                display: grid;
+                gap: 1rem;
+                padding: 1.25rem;
+            }
+            .k-form label {
+                display: grid;
+                gap: 0.35rem;
+                font-size: 0.875rem;
+                color: var(--muted);
+            }
+            .k-form :is(input, select, textarea) {
+                width: 100%;
+                padding: 0.7rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                font: inherit;
+                font-size: 1rem;
+                color: var(--fg);
+                background: var(--bg);
+            }
+            .k-form .k-two {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
+            }
+            .k-form .k-check {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                color: var(--fg);
+            }
+            .k-form .k-check input {
+                width: auto;
+            }
+            .k-link {
+                padding: 0;
+                border: 0;
+                color: var(--accent);
+                text-decoration: underline;
+                background: none;
+            }
+            .k-foot {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                padding: 1rem 1.25rem;
+                border-top: 1px solid var(--line);
+                background: var(--surface);
+            }
+            .k-foot strong {
+                font-size: 1.25rem;
+            }
+            .k-primary {
+                padding: 0.8rem 1.4rem;
+                border: 0;
+                border-radius: 999px;
+                font-weight: 600;
+                color: var(--on-accent);
+                background: var(--accent);
+            }
+            .k-text {
+                display: grid;
+                gap: 0.9rem;
+                padding: 1.25rem;
+                color: var(--muted);
+            }
+            .k-text h3 {
+                font-size: 1rem;
+                color: var(--fg);
+            }
+
+            /* From the left, level by level: each level over the one before. */
+            .leftnav {
+                --pg-sidebar-from: left;
+                background: var(--surface);
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.75);
+            }
+
+            /* Dark, it only comes in — and what is in it follows, one line
+               after another. */
+            .dark {
+                --pg-sidebar-width: 100%;
+                --pg-sidebar-shift: 0;
+                --pg-sidebar-fade: 0;
+                --pg-sidebar-duration: 0.7s;
+                color: #f2f2f2;
+                background: #0b0b0c;
+            }
+            .dark .k-head {
+                border-color: rgb(255 255 255 / 0.12);
+            }
+            .d-nav {
+                display: grid;
+                gap: 0.25rem;
+                padding: 2.5rem 1.25rem 1.5rem;
+                list-style: none;
+            }
+            .d-nav a {
+                font-size: clamp(2rem, 9vw, 3.5rem);
+                font-weight: 700;
+                line-height: 1.15;
+                letter-spacing: -0.02em;
+                color: inherit;
+                text-decoration: none;
+            }
+            .d-meta {
+                display: grid;
+                gap: 0.35rem;
+                padding: 0 1.25rem 2rem;
+                color: rgb(255 255 255 / 0.6);
+            }
+            .d-meta a {
+                color: inherit;
+            }
+            .d-item {
+                opacity: 0;
+                translate: 10% 0;
+                transition:
+                    opacity 0.3s ease,
+                    translate 0.3s ease;
+            }
+            .dark[data-pg-target-active="true"] .d-item {
+                opacity: 1;
+                translate: 0 0;
+                transition-delay: calc(0.2s + var(--i) * 0.07s);
+            }
+            @media (hover: hover) {
+                .d-nav a:hover {
+                    opacity: 0.7;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .d-item {
+                    translate: 0 0;
+                }
+            }
+
+            /* The language: from the top, the whole screen, in big type. */
+            .lang {
+                --pg-sidebar-from: top;
+                --pg-sidebar-height: 100dvh;
+                background: var(--surface);
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.75);
+            }
+            .lang .k-list :is(a, button) {
+                min-height: 5.5rem;
+                font-size: clamp(1.75rem, 7vw, 2.75rem);
+                font-weight: 600;
+                letter-spacing: -0.01em;
+            }
+
+            /* Sidebars on a computer: switched on, they open there too. */
+            body:has(.switch[data-pg-target="deskmode"][data-pg-target-active="true"])
+                :is([data-pg-sidebar], [data-pg-sidebar-backdrop]) {
+                --pg-target-stay-closed: false;
+            }
+
+            /* ---------- The floors, named ---------- */
+            .floors {
+                background: var(--surface);
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.75);
+            }
+            .f-tag {
+                display: block;
+                font: 600 0.7rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: var(--accent);
+            }
+            .f-note {
+                padding: 1rem 1.25rem;
+                color: var(--muted);
+                font-size: 0.9rem;
+                border-bottom: 1px solid var(--line);
+            }
+            .floors .k-foot {
+                flex-wrap: wrap;
+            }
+            .k-foot .f-buttons {
+                display: flex;
+                gap: 0.5rem;
+                margin-left: auto;
+            }
+            .f-buttons :is(.btn, .k-primary) {
+                white-space: nowrap;
+            }
+            .k-foot .btn {
+                padding: 0.8rem 1.1rem;
+                border-radius: 999px;
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <header class="bar">
+            <button class="btn" data-pg-target-functions="open-grow">☰ Menu</button>
+            <span class="brand">sidebar</span>
+            <button class="btn" data-pg-target-functions="open-floors">Floors</button>
+        </header>
+
+        <main>
+            <h1>Sidebars, floor by floor.</h1>
+            <p class="lead">
+                Every sidebar here is one panel — <code>data-pg-sidebar</code> — with other settings. Opening and
+                closing are left to <code>@plusguard/target-functions</code>; this package only says where the panel
+                is, how it comes, and how its floors are laid.
+            </p>
+
+            <div class="row" aria-label="Scrolling">
+                <a id="lenis-off" href="?">The browser's own scroll</a>
+                <a id="lenis-on" href="?lenis">With Lenis</a>
+            </div>
+            <div class="row" aria-label="Scrollbar">
+                <a id="bar-off" href="?">The browser's own bar</a>
+                <a id="bar-on" href="?bar">With @plusguard/scrollbar</a>
+            </div>
+            <div class="scheme" role="group" aria-label="Colour scheme">
+                <button type="button" data-scheme-choice="system">System</button>
+                <button type="button" data-scheme-choice="light">Light</button>
+                <button type="button" data-scheme-choice="dark">Dark</button>
+            </div>
+
+            <h2>Three floors: up, main, down</h2>
+            <p class="lead">
+                A panel is the screen's height and has three floors. <code>-up</code> stays at the top,
+                <code>-down</code> stays at the bottom, and only <code>-main</code>, between them, scrolls. Up and
+                down are as tall as what is in them; main takes the rest.
+            </p>
+            <ul class="demo">
+                <li>
+                    <div>
+                        <code>open-floors</code>
+                        <p>
+                            The three floors, named. Scroll the rows: the title and the close stay at the top, the
+                            two buttons at the bottom.
+                        </p>
+                    </div>
+                    <button class="btn" data-pg-target-functions="open-floors">Run</button>
+                </li>
+            </ul>
+            <h3 class="sub">Why floors</h3>
+            <ul class="tips">
+                <li>
+                    <strong>What you need is always in reach.</strong> The close, the back row, the title, the total
+                    and its button never scroll away — no one scrolls a long menu to find the way out, or a long form
+                    to find "Book now".
+                </li>
+                <li>
+                    <strong>One skeleton for every kind.</strong> A menu, a cart, a filter, a booking form, a
+                    language picker — the same three floors. A kind is where you put things and a few variables, so
+                    there is nothing new to learn, for a person or for a model writing it.
+                </li>
+                <li>
+                    <strong>A floor left out takes no room.</strong> Only <code>-main</code>: all of it scrolls.
+                    <code>-up</code> + <code>-main</code>: the top stays. Add <code>-down</code>: the bottom stays
+                    too. Something that should scroll with the list goes inside <code>-main</code>.
+                </li>
+                <li>
+                    <strong>Nothing measured.</strong> The floors are a grid: no fixed heights, no script working
+                    out what is left for the list. A longer title or a second button just takes its room.
+                </li>
+                <li>
+                    <strong>The scroll stays inside.</strong> Main scrolls on its own; the page behind does not move
+                    — the panel's scroll lock, and <code>data-lenis-prevent</code> under Lenis. With
+                    <code>?bar</code>, <code>@plusguard/scrollbar</code>'s bar runs along main alone, never over up
+                    or down.
+                </li>
+                <li>
+                    <strong>The bottom stays on a phone.</strong> The panel is <code>100dvh</code> tall: as the
+                    browser's address bar comes and goes, the bottom floor stays on the screen.
+                </li>
+            </ul>
+
+            <h2>Kinds</h2>
+            <p class="lead">
+                A phone's menu has no place on a computer: from 64rem on, a sidebar stays closed —
+                <code>--pg-target-stay-closed: true</code>. No button opens it there, and one open as the window
+                widens really closes: the page is free again and its backdrop goes. A sidebar that belongs on a
+                computer too sets it to <code>false</code> — here the booking form. The switch sets it for every
+                sidebar on this page.
+            </p>
+            <div class="switch" data-pg-target="deskmode" data-pg-target-active="false">
+                On a computer
+                <button class="btn off" data-pg-target-functions="close-deskmode">stay closed</button>
+                <button class="btn on" data-pg-target-functions="open-deskmode">open too</button>
+            </div>
+            <ul class="demo">
+                <li>
+                    <div>
+                        <code>open-grow</code>
+                        <p>
+                            A shop's phone menu: the whole screen, over the header, growing from 95% in 0.2s;
+                            its buttons scroll with the list — only <code>-main</code>. A row with an arrow opens a
+                            step further from the right, in 0.5s; its back row stays at the top.
+                        </p>
+                    </div>
+                    <button class="btn" data-pg-target-functions="open-grow">Run</button>
+                </li>
+                <li>
+                    <div>
+                        <code>open-full</code>
+                        <p>
+                            The whole screen, step by step: from the right. Its top floor holds the logo, the language
+                            and a close. Every step comes the same way, with a back row and a close that shuts every
+                            level at once — they all share one name, <code>fullall</code>.
+                        </p>
+                    </div>
+                    <button class="btn" data-pg-target-functions="open-full">Run</button>
+                </li>
+                <li>
+                    <div>
+                        <code>open-book</code>
+                        <p>
+                            A booking form: its title stays at the top, the form scrolls, the total and the button
+                            stay at the bottom — all three floors. The terms open over it. It opens on a computer too:
+                            <code>--pg-target-stay-closed: false</code>.
+                        </p>
+                    </div>
+                    <button class="btn" data-pg-target-functions="open-book">Run</button>
+                </li>
+                <li>
+                    <div>
+                        <code>open-left</code>
+                        <p>
+                            From the left, level by level: a level further comes from the left, over the one before;
+                            a press on the shade closes every level.
+                        </p>
+                    </div>
+                    <button class="btn" data-pg-target-functions="open-left">Run</button>
+                </li>
+                <li>
+                    <div>
+                        <code>open-dark</code>
+                        <p>
+                            Dark, the whole screen: it only comes in, in 0.7s — nothing travels — and its lines follow,
+                            one after another, from 10% to the right.
+                        </p>
+                    </div>
+                    <button class="btn" data-pg-target-functions="open-dark">Run</button>
+                </li>
+                <li>
+                    <div>
+                        <code>toggle-lang</code>
+                        <p>
+                            The language: from the top, the whole screen, in big type —
+                            <code>--pg-sidebar-height: 100dvh</code> on a top one.
+                        </p>
+                    </div>
+                    <button class="btn" data-pg-target-functions="toggle-lang">Run</button>
+                </li>
+            </ul>
+
+            <h2>Custom menus</h2>
+            <p class="lead">
+                Whole systems, each on its own page — a header, the phone's menu and the computer's, together. Widen
+                and narrow the window: the right one opens at each size, the other stays closed. Each opens in a new
+                tab, with this page's Lenis and scrollbar choice.
+            </p>
+            <ul class="demo">
+                <li>
+                    <div>
+                        <code>skyfield</code>
+                        <p>
+                            A header over the hero that frosts under the mouse and comes back as you scroll up. On a
+                            computer, a panel from the left: titles that change their links under the mouse, social
+                            links and the language at the bottom. On a phone, the whole screen, step by step.
+                        </p>
+                    </div>
+                    <a class="btn" data-menu-page href="menus/skyfield/" target="_blank" rel="noopener">Open ↗</a>
+                </li>
+                <li>
+                    <div>
+                        <code>velmo</code>
+                        <p>
+                            A furniture shop, dark. On a computer, the whole screen in columns: a rail with the close,
+                            the categories, the products of the one under the mouse, and a picture that changes with
+                            them — the columns come in one after another. On a phone, the whole screen, step by step.
+                        </p>
+                    </div>
+                    <a class="btn" data-menu-page href="menus/velmo/" target="_blank" rel="noopener">Open ↗</a>
+                </li>
+                <li>
+                    <div>
+                        <code>tidewell</code>
+                        <p>
+                            A studio's menu, one for every size: the whole screen in two halves that drop from the top
+                            at their own pace — the left in 1s, the right in 0.5s. A round button that turns into a
+                            close; below 64rem only the right half.
+                        </p>
+                    </div>
+                    <a class="btn" data-menu-page href="menus/tidewell/" target="_blank" rel="noopener">Open ↗</a>
+                </li>
+                <li>
+                    <div>
+                        <code>polyra</code>
+                        <p>
+                            A plastics maker's header with two menus under the mouse — Sheets and Pipes, each with its
+                            photo — and one shade darkening the page behind both, so going from one to the other does
+                            not blink it. A ▾ beside each for a tablet and the keyboard; the phone's sidebars below 64rem.
+                        </p>
+                    </div>
+                    <a class="btn" data-menu-page href="menus/polyra/" target="_blank" rel="noopener">Open ↗</a>
+                </li>
+                <li>
+                    <div>
+                        <code>merrow</code>
+                        <p>
+                            One menu, two ways: on a computer a dark column down the left, always there, the page beside
+                            it; on a phone the very same element is a drawer from the right, with contact cards. No new
+                            attribute — the page's CSS shows the sidebar from 64rem, where the package keeps it closed.
+                        </p>
+                    </div>
+                    <a class="btn" data-menu-page href="menus/merrow/" target="_blank" rel="noopener">Open ↗</a>
+                </li>
+                <li>
+                    <div>
+                        <code>greenrow</code>
+                        <p>
+                            A shop's category menu with no script on a computer: each panel inside its title's
+                            <code>&lt;li&gt;</code>, so <code>:hover</code> and <code>:focus-within</code> keep title and
+                            panel one place. The page's own underline gives way to the title under the mouse. On a phone,
+                            each category a sidebar step with its showcases.
+                        </p>
+                    </div>
+                    <a class="btn" data-menu-page href="menus/greenrow/" target="_blank" rel="noopener">Open ↗</a>
+                </li>
+                <li>
+                    <div>
+                        <code>veyla</code>
+                        <p>
+                            A glass header over the first picture; on a phone, a card that drops from under it instead of a
+                            drawer: one sidebar from the top, short of both sides, as tall as what is in it, growing from
+                            95%. The header stays over its shade; a second one comes down as you scroll up.
+                        </p>
+                    </div>
+                    <a class="btn" data-menu-page href="menus/veyla/" target="_blank" rel="noopener">Open ↗</a>
+                </li>
+                <li>
+                    <div>
+                        <code>marlow</code>
+                        <p>
+                            A logo hanging like a tag over a header in two floors. Lists that open with CSS alone and
+                            wait a little: an empty strip under each title, visibility in the fade. A language list that
+                            closes as the mouse leaves. On a phone, steps with a grey head and a language screen from the
+                            top.
+                        </p>
+                    </div>
+                    <a class="btn" data-menu-page href="menus/marlow/" target="_blank" rel="noopener">Open ↗</a>
+                </li>
+                <li>
+                    <div>
+                        <code>pantra</code>
+                        <p>
+                            A shop's header in three floors: service links; search, account, orders and cart, whose
+                            boxes open under the mouse with CSS alone; categories with panels. On a phone the bar stays,
+                            the search scrolls away, and the drawer from the left keeps sign in, orders and cart in its
+                            down floor, always in sight.
+                        </p>
+                    </div>
+                    <a class="btn" data-menu-page href="menus/pantra/" target="_blank" rel="noopener">Open ↗</a>
+                </li>
+            </ul>
+
+            <h2>Things to notice</h2>
+            <ul class="tips">
+                <li>Open one and scroll: the page behind stays where it is — with Lenis too.</li>
+                <li>Escape closes the one opened last: a step before its menu.</li>
+                <li>Below 64rem, open a menu and widen the window: it closes, and the page scrolls again.</li>
+                <li>
+                    With <code>?bar</code> and a mouse, the bar in a panel runs between its top and bottom floors.
+                </li>
+                <li>Ask your system for reduced motion: they show and go, nothing travels.</li>
+            </ul>
+
+            <div class="filler">↓ the page goes on, to have something to keep still</div>
+        </main>
+
+        <!-- The three floors, named: up stays, main scrolls, down stays. -->
+        <aside
+            class="floors"
+            aria-label="Floors"
+            data-pg-target="floors"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <div class="k-title"><span class="f-tag">-up · stays</span><strong>Your basket</strong></div>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-floors"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <p class="f-note"><span class="f-tag">-main · scrolls</span>Thirty rows, to have something to scroll.</p>
+                <ul class="k-list" id="floor-rows"></ul>
+            </div>
+            <div data-pg-sidebar-down class="k-foot">
+                <div class="k-title"><span class="f-tag">-down · stays</span><strong>€1,284</strong></div>
+                <div class="f-buttons">
+                    <button type="button" class="btn" data-pg-target-functions="close-floors">Keep shopping</button>
+                    <button type="button" class="k-primary">Check out</button>
+                </div>
+            </div>
+        </aside>
+        <div
+            data-pg-target="floors"
+            data-pg-target-active="false"
+            data-pg-target-functions="close-floors"
+            data-pg-sidebar-backdrop
+        ></div>
+
+        <!-- Sidebars. It grows — a shop's phone menu, over the header.
+             No floor stays: the whole panel scrolls, its buttons with the
+             list. Its steps further are named growstep too, so the menu's
+             own button closes them with it. -->
+        <nav
+            class="grow"
+            aria-label="Menu"
+            data-pg-target="grow"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-main>
+                <div class="s-top">
+                    <button type="button" class="s-menu" data-pg-target-functions="close-grow close-growstep">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                        Menu
+                    </button>
+                </div>
+                <ul class="s-list">
+                    <li><a href="#"><span>Homepage</span></a></li>
+                    <li>
+                        <button type="button" data-pg-target-functions="open-growcorporate">
+                            <span>Corporate</span>
+                            <svg class="s-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" data-pg-target-functions="open-growcollections">
+                            <span>Collections</span>
+                            <svg class="s-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" data-pg-target-functions="open-growprivacy">
+                            <span>Privacy</span>
+                            <svg class="s-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" data-pg-target-functions="open-growlanguage">
+                            <span class="s-left"><svg class="s-globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.02 0c6.614.011 11.98 5.383 11.98 12 0 6.623-5.376 12-12 12-6.623 0-12-5.377-12-12 0-6.617 5.367-11.989 11.981-12h.039zm3.694 16h-7.427c.639 4.266 2.242 7 3.713 7 1.472 0 3.075-2.734 3.714-7m6.535 0h-5.523c-.426 2.985-1.321 5.402-2.485 6.771 3.669-.76 6.671-3.35 8.008-6.771m-14.974 0h-5.524c1.338 3.421 4.34 6.011 8.009 6.771-1.164-1.369-2.059-3.786-2.485-6.771m-.123-7h-5.736c-.331 1.166-.741 3.389 0 6h5.736c-.188-1.814-.215-3.925 0-6m8.691 0h-7.685c-.195 1.8-.225 3.927 0 6h7.685c.196-1.811.224-3.93 0-6m6.742 0h-5.736c.062.592.308 3.019 0 6h5.736c.741-2.612.331-4.835 0-6m-12.825-7.771c-3.669.76-6.671 3.35-8.009 6.771h5.524c.426-2.985 1.321-5.403 2.485-6.771m5.954 6.771c-.639-4.266-2.242-7-3.714-7-1.471 0-3.074 2.734-3.713 7h7.427zm-1.473-6.771c1.164 1.368 2.059 3.786 2.485 6.771h5.523c-1.337-3.421-4.339-6.011-8.008-6.771" /></svg>English</span>
+                            <svg class="s-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg>
+                        </button>
+                    </li>
+                    <li><a href="#"><span>Contact</span></a></li>
+                </ul>
+                <div class="s-buttons">
+                    <a href="#" class="s-gold">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 15m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5" /><path d="M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73" /><path d="M6 9l12 0" /><path d="M6 12l3 0" /><path d="M6 15l2 0" /></svg>
+                        Warranty Center
+                    </a>
+                    <a href="#">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5" /><path d="M9 4v13" /><path d="M15 7v5.5" /><path d="M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879z" /><path d="M19 18v.01" /></svg>
+                        Points of Sale
+                    </a>
+                    <a href="#">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h-6a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v4.5" /><path d="M3 10h18" /><path d="M16 19h6" /><path d="M19 16l3 3l-3 3" /><path d="M7.005 15h.005" /><path d="M11 15h2" /></svg>
+                        Online Payment
+                    </a>
+                </div>
+            </div>
+        </nav>
+        <section
+            class="step"
+            aria-label="Corporate"
+            data-pg-target="growcorporate growstep"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up>
+                <button type="button" class="s-back" data-pg-target-functions="close-growcorporate">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>
+                    Corporate
+                </button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="s-list">
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Facility</a></li>
+                </ul>
+            </div>
+        </section>
+        <section
+            class="step"
+            aria-label="Collections"
+            data-pg-target="growcollections growstep"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up>
+                <button type="button" class="s-back" data-pg-target-functions="close-growcollections">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>
+                    Collections
+                </button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="s-list">
+                    <li><a href="#">All Collections</a></li>
+                    <li><a href="#">Sofa Series</a></li>
+                    <li><a href="#">Deluxe Series</a></li>
+                    <li><a href="#">Corner Series</a></li>
+                    <li><a href="#">Maxi Series</a></li>
+                    <li><a href="#">Fabric Series</a></li>
+                </ul>
+            </div>
+        </section>
+        <section
+            class="step"
+            aria-label="Privacy"
+            data-pg-target="growprivacy growstep"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up>
+                <button type="button" class="s-back" data-pg-target-functions="close-growprivacy">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>
+                    Privacy
+                </button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="s-list">
+                    <li><a href="#">Cookie Policies</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Frequently Asked Questions</a></li>
+                </ul>
+            </div>
+        </section>
+        <section
+            class="step"
+            aria-label="Select Language"
+            data-pg-target="growlanguage growstep"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up>
+                <button type="button" class="s-back" data-pg-target-functions="close-growlanguage">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>
+                    Select Language
+                </button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="s-list">
+                    <li><a href="#" hreflang="en" lang="en">English</a></li>
+                    <li><a href="#" hreflang="tr" lang="tr">Türkçe</a></li>
+                    <li><a href="#" hreflang="es" lang="es">Español</a></li>
+                    <li><a href="#" hreflang="fr" lang="fr">Français</a></li>
+                    <li><a href="#" hreflang="ru" lang="ru">Русский</a></li>
+                    <li><a href="#" hreflang="ar" lang="ar">العربية</a></li>
+                    <li><a href="#" hreflang="it" lang="it">Italiano</a></li>
+                    <li><a href="#" hreflang="zh" lang="zh">中文</a></li>
+                </ul>
+            </div>
+        </section>
+
+
+        <!-- The whole screen, step by step. Every level shares fullall, so
+             each close shuts them all; a back row closes its own. -->
+        <nav
+            class="full"
+            aria-label="Menu"
+            data-pg-target="full fullall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <a href="#" class="k-logo">Skyfield</a>
+                <div class="k-tools">
+                    <button type="button" class="k-lang" data-pg-target-functions="open-fulllanguage"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" /></svg> English</button>
+                    <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-fullall"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+                </div>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li>
+                        <button type="button" data-pg-target-functions="open-fullsolutions">Solutions <svg class="k-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button>
+                    </li>
+                    <li>
+                        <button type="button" data-pg-target-functions="open-fullcompany">Company <svg class="k-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button>
+                    </li>
+                    <li>
+                        <button type="button" data-pg-target-functions="open-fullpress">Press <svg class="k-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button>
+                    </li>
+                    <li>
+                        <button type="button" data-pg-target-functions="open-fullcareer">Career <svg class="k-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button>
+                    </li>
+                    <li><a href="#">Support</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+        </nav>
+        <section
+            class="full"
+            aria-label="Solutions"
+            data-pg-target="fullsolutions fullall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <button type="button" class="k-back" data-pg-target-functions="close-fullsolutions"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg> Solutions</button>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-fullall"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li><a href="#">Farming</a></li>
+                    <li><a href="#">Cargo</a></li>
+                    <li><a href="#" aria-current="page">Mapping</a></li>
+                    <li><a href="#">Inspection</a></li>
+                    <li><a href="#">Test flight</a></li>
+                </ul>
+            </div>
+        </section>
+        <section
+            class="full"
+            aria-label="Company"
+            data-pg-target="fullcompany fullall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <button type="button" class="k-back" data-pg-target-functions="close-fullcompany"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg> Company</button>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-fullall"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li><a href="#">About us</a></li>
+                    <li><a href="#">Offices</a></li>
+                    <li><a href="#">Partners</a></li>
+                    <li><a href="#">Trust center</a></li>
+                </ul>
+            </div>
+        </section>
+        <section
+            class="full"
+            aria-label="Press"
+            data-pg-target="fullpress fullall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <button type="button" class="k-back" data-pg-target-functions="close-fullpress"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg> Press</button>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-fullall"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li><a href="#">Newsroom</a></li>
+                    <li><a href="#">Media kit</a></li>
+                    <li><a href="#">Brand assets</a></li>
+                </ul>
+            </div>
+        </section>
+        <section
+            class="full"
+            aria-label="Career"
+            data-pg-target="fullcareer fullall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <button type="button" class="k-back" data-pg-target-functions="close-fullcareer"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg> Career</button>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-fullall"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li><a href="#">Open roles</a></li>
+                    <li><a href="#">Internships</a></li>
+                    <li><a href="#">Life at the studio</a></li>
+                </ul>
+            </div>
+        </section>
+        <section
+            class="full"
+            aria-label="Language"
+            data-pg-target="fulllanguage fullall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <button type="button" class="k-back" data-pg-target-functions="close-fulllanguage"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg> Language</button>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-fullall"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li><a href="#" aria-current="page">English</a></li>
+                    <li><a href="#">Türkçe</a></li>
+                    <li><a href="#">Deutsch</a></li>
+                    <li><a href="#">Français</a></li>
+                    <li><a href="#">Español</a></li>
+                    <li><a href="#">Italiano</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- A booking form, on a computer too. Its shade shares its name. -->
+        <aside
+            class="book"
+            aria-label="Booking"
+            data-pg-target="book"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <div class="k-title"><strong>Book this tour</strong><small>Valley sunrise walk · 4 hours</small></div>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-book close-terms"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <form data-pg-sidebar-main class="k-form" onsubmit="return false">
+                <label>Date <input type="date" /></label>
+                <div class="k-two">
+                    <label>Adults
+                        <select><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+                    </label>
+                    <label>Children
+                        <select><option>0</option><option>1</option><option>2</option></select>
+                    </label>
+                </div>
+                <label>Full name <input type="text" autocomplete="name" /></label>
+                <label>Email <input type="email" autocomplete="email" /></label>
+                <label>Phone <input type="tel" autocomplete="tel" /></label>
+                <label>Pick-up hotel <input type="text" /></label>
+                <label>A note for us <textarea rows="3"></textarea></label>
+                <label class="k-check">
+                    <input type="checkbox" />
+                    <span>I have read the <button type="button" class="k-link" data-pg-target-functions="open-terms">terms of booking</button></span>
+                </label>
+            </form>
+            <div data-pg-sidebar-down class="k-foot">
+                <div class="k-title"><small>Total</small><strong>€240</strong></div>
+                <button type="button" class="k-primary">Book now</button>
+            </div>
+        </aside>
+        <div
+            class="bookshade"
+            data-pg-target="book"
+            data-pg-target-active="false"
+            data-pg-target-functions="close-book close-terms"
+            data-pg-sidebar-backdrop
+        ></div>
+        <section
+            class="terms"
+            aria-label="Terms of booking"
+            data-pg-target="terms"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <button type="button" class="k-back" data-pg-target-functions="close-terms"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg> Terms of booking</button>
+            </div>
+            <div data-pg-sidebar-main class="k-text">
+                <h3>Payment</h3>
+                <p>A quarter of the price is paid when you book; the rest on the day, before the walk sets off.</p>
+                <h3>Cancelling</h3>
+                <p>Cancel up to two days before and the whole payment comes back. Later than that, it is kept.</p>
+                <h3>Weather</h3>
+                <p>If the weather stops the walk, we offer another day, or the whole payment back.</p>
+                <h3>On the day</h3>
+                <p>Wear shoes you can walk in and bring water. We pick you up from your hotel half an hour before sunrise.</p>
+                <h3>Children</h3>
+                <p>Children walk free up to six years old, and at half the price up to twelve.</p>
+            </div>
+            <div data-pg-sidebar-down class="k-foot">
+                <span></span>
+                <button type="button" class="k-primary" data-pg-target-functions="close-terms">I understand</button>
+            </div>
+        </section>
+
+        <!-- From the left, level by level. Every level shares leftall: the
+             close and the shade shut them all. -->
+        <nav
+            class="leftnav"
+            aria-label="Shop"
+            data-pg-target="left leftall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <span class="k-logo">Oakroom</span>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-leftall"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li><a href="#">New in</a></li>
+                    <li>
+                        <button type="button" data-pg-target-functions="open-leftrooms">Rooms <svg class="k-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button>
+                    </li>
+                    <li>
+                        <button type="button" data-pg-target-functions="open-leftservices">Services <svg class="k-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button>
+                    </li>
+                    <li><a href="#">Stores</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+        </nav>
+        <div
+            data-pg-target="left leftall"
+            data-pg-target-active="false"
+            data-pg-target-functions="close-leftall"
+            data-pg-sidebar-backdrop
+        ></div>
+        <section
+            class="leftnav"
+            aria-label="Rooms"
+            data-pg-target="leftrooms leftall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <button type="button" class="k-back" data-pg-target-functions="close-leftrooms"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg> Rooms</button>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-leftall"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li><a href="#">Living room</a></li>
+                    <li>
+                        <button type="button" data-pg-target-functions="open-leftbedroom">Bedroom <svg class="k-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button>
+                    </li>
+                    <li><a href="#">Dining room</a></li>
+                    <li><a href="#">Office</a></li>
+                    <li><a href="#">Garden</a></li>
+                </ul>
+            </div>
+        </section>
+        <section
+            class="leftnav"
+            aria-label="Bedroom"
+            data-pg-target="leftbedroom leftall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <button type="button" class="k-back" data-pg-target-functions="close-leftbedroom"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg> Bedroom</button>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-leftall"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li><a href="#">Beds</a></li>
+                    <li><a href="#">Wardrobes</a></li>
+                    <li><a href="#">Bedside tables</a></li>
+                    <li><a href="#">Mattresses</a></li>
+                    <li><a href="#">Bedding</a></li>
+                </ul>
+            </div>
+        </section>
+        <section
+            class="leftnav"
+            aria-label="Services"
+            data-pg-target="leftservices leftall"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <button type="button" class="k-back" data-pg-target-functions="close-leftservices"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg> Services</button>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-leftall"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li><a href="#">Delivery</a></li>
+                    <li><a href="#">Assembly</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Gift cards</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Dark, the whole screen: it only comes in, and its lines follow
+             one after another (each line's --i). -->
+        <nav
+            class="dark"
+            aria-label="Menu"
+            data-pg-target="dark"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <span class="k-logo">Atelier North</span>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-dark"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="d-nav">
+                    <li class="d-item" style="--i: 0"><a href="#">Projects</a></li>
+                    <li class="d-item" style="--i: 1"><a href="#">Studio</a></li>
+                    <li class="d-item" style="--i: 2"><a href="#">Services</a></li>
+                    <li class="d-item" style="--i: 3"><a href="#">Journal</a></li>
+                    <li class="d-item" style="--i: 4"><a href="#">Contact</a></li>
+                </ul>
+                <div class="d-meta">
+                    <span class="d-item" style="--i: 5">12 Harbour Lane, Old Town</span>
+                    <a class="d-item" style="--i: 6" href="#">hello@example.com</a>
+                    <a class="d-item" style="--i: 7" href="#">Instagram · Behance</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- The language: from the top, the whole screen. -->
+        <section
+            class="lang"
+            aria-label="Language"
+            data-pg-target="lang"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="k-head">
+                <strong>Select language</strong>
+                <button type="button" class="k-x" aria-label="Close" data-pg-target-functions="close-lang"><svg class="k-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="k-list">
+                    <li><a href="#" aria-current="page">English</a></li>
+                    <li><a href="#">Türkçe</a></li>
+                    <li><a href="#">Deutsch</a></li>
+                    <li><a href="#">Français</a></li>
+                    <li><a href="#">Español</a></li>
+                    <li><a href="#">Русский</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <script type="module">
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
+            import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/dist/index.js";
+
+            document.getElementById("floor-rows").innerHTML = Array.from(
+                { length: 30 },
+                (_, i) => `<li><a href="#">Item ${String(i + 1).padStart(2, "0")}</a></li>`,
+            ).join("");
+
+            const query = new URLSearchParams(location.search);
+
+            // ?bar: @plusguard/scrollbar — one bar for the page, and one in each
+            // panel, beside its main floor: sidebar's CSS lays it along main.
+            const strip = (scrolls) =>
+                `<div data-pg-scrollbar="${scrolls}"><div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div></div>`;
+            if (query.has("bar")) {
+                document.body.insertAdjacentHTML("afterbegin", strip(""));
+                document.querySelectorAll("[data-pg-sidebar-main]").forEach((main) => {
+                    const panel = main.closest("[data-pg-sidebar]");
+                    main.id ||= `${panel.getAttribute("data-pg-target").split(" ")[0]}-main`;
+                    main.insertAdjacentHTML("afterend", strip(`#${main.id}`));
+                });
+            }
+
+            // ?lenis: nothing to connect. autoToggle stops Lenis while a panel
+            // locks the page; data-lenis-prevent on each panel keeps its own
+            // scroll.
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true, autoToggle: true });
+            }
+
+            initSidebar(); // first: a sidebar the address opens is on its side
+            initTargetFunctions();
+
+            if (query.has("bar")) {
+                const { initScrollbar } = await import("https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/dist/index.js");
+                initScrollbar();
+            }
+
+            // The switches keep the rest of the address.
+            const link = (id, key, on) => {
+                const next = new URLSearchParams(query);
+                if (on) next.set(key, "");
+                else next.delete(key);
+                const a = document.getElementById(id);
+                a.href = "?" + next.toString().replace(/=(&|$)/g, "$1");
+                if (query.has(key) === on) a.setAttribute("aria-current", "true");
+            };
+            link("lenis-off", "lenis", false);
+            link("lenis-on", "lenis", true);
+            link("bar-off", "bar", false);
+            link("bar-on", "bar", true);
+
+            // The custom menus open with this page's choice.
+            const keep = query.toString().replace(/=(&|$)/g, "$1");
+            if (keep) document.querySelectorAll("[data-menu-page]").forEach((a) => (a.href += "?" + keep));
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

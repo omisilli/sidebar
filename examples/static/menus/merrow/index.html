@@ -1,0 +1,760 @@
+<!doctype html>
+<!-- A custom menu: one menu, two ways. On a computer it is a column down
+     the left, always there, the page beside it; on a phone the same element
+     is a drawer from the right, opened from a bar at the top. No new
+     attribute: the drawer is a plain sidebar, and the column is the page's
+     own CSS on it from 64rem — where target-functions keeps it "closed",
+     so it never locks the page there. Made-up brand and words. Open by
+     double-clicking: the modules load from jsDelivr. ?lenis and ?bar as on
+     the main example. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Merrow — sidebar custom menu</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <style>
+            :root {
+                --bg: #f4f3f1;
+                --surface: #ffffff;
+                --soft: #ebe9e6;
+                --ink: #1c1b1a;
+                --muted: #6d6a66;
+                --line: #dcd9d4;
+                /* The menu is dark on both schemes. */
+                --rail: #252525;
+                --rail-ink: #bcbcbc;
+                --rail-line: rgb(255 255 255 / 0.1);
+                --metal: linear-gradient(to right, #bfbfbd 0%, #c0bfbe 25%, #cbc8c5 50%, #e1e0de 75%, #b8b5b2 100%);
+                --red: #b3141d;
+                --rail-w: 0px;
+                --bar-h: 3.0625rem;
+                color-scheme: light;
+            }
+            :root[data-scheme="dark"] {
+                --bg: #121212;
+                --surface: #1b1b1b;
+                --soft: #262626;
+                --ink: #ececea;
+                --muted: #9c9995;
+                --line: #2e2e2e;
+                --rail: #0c0c0c;
+                color-scheme: dark;
+            }
+            /* The column's width: the page makes room for it. */
+            @media (width >= 64rem) {
+                :root {
+                    --rail-w: 13.125rem;
+                    --bar-h: 0px;
+                }
+            }
+            @media (width >= 96rem) {
+                :root {
+                    --rail-w: 15rem;
+                }
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--ink);
+                background: var(--bg);
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                border: 0;
+                background: none;
+                padding: 0;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            ul {
+                padding: 0;
+                list-style: none;
+            }
+            .icon {
+                flex: none;
+                width: 1.25rem;
+                height: 1.25rem;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.75;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .wrap {
+                width: calc(100% - 1.875rem);
+                max-width: 116rem;
+                margin: 0 auto;
+            }
+            @media (width >= 64rem) {
+                .wrap {
+                    width: calc(100% - 3.5rem);
+                }
+            }
+            /* The mark: an arch of rings, the brand's red under a metal word. */
+            .mark {
+                display: grid;
+                justify-items: center;
+                gap: 0.25rem;
+                line-height: 1;
+            }
+            .mark-sign {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                overflow: hidden;
+            }
+            .mark-sign svg {
+                width: auto;
+                height: 100%;
+                fill: none;
+                stroke: var(--red);
+                stroke-width: 2.5;
+            }
+            .mark-word {
+                font-weight: 700;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+                background: var(--metal);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+            .x {
+                display: inline-grid;
+                place-items: center;
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 50%;
+                color: var(--rail-ink);
+            }
+            @media (hover: hover) {
+                .x:hover {
+                    background: rgb(255 255 255 / 0.08);
+                }
+            }
+
+            /* ---------- The phone's bar ----------
+               Only below 64rem: the mark in a tab hanging below it, the
+               menu button. The column takes its place above. */
+            .bar {
+                position: sticky;
+                top: 0;
+                z-index: 200;
+                height: var(--bar-h);
+                color: var(--rail-ink);
+                background: var(--rail);
+                box-shadow: 0 0 10px -4px rgb(0 0 0 / 0.75);
+            }
+            .bar-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 100%;
+            }
+            /* The tab: a rounded shape under the mark, below the bar's edge. */
+            .bar-mark {
+                position: relative;
+                align-self: start;
+                display: grid;
+                justify-items: center;
+                width: 5rem;
+                padding: 0.5rem 0 0.75rem;
+                border-radius: 0 0 50% 50% / 0 0 1.5rem 1.5rem;
+                background: radial-gradient(120% 100% at 50% 0%, #ffffff, #bcbcbc);
+                box-shadow: 0 2px 2px rgb(0 0 0 / 0.3);
+            }
+            .bar-mark .mark-sign {
+                height: 2.25rem;
+            }
+            .bar-mark .mark-word {
+                font-size: 0.5rem;
+                background: linear-gradient(#3a3a3a, #3a3a3a);
+                -webkit-background-clip: text;
+                background-clip: text;
+            }
+            .bar-open {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.4rem 0.25rem;
+                font-size: 0.875rem;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+            }
+            @media (width >= 64rem) {
+                .bar {
+                    display: none;
+                }
+            }
+
+            /* ---------- The page: beside the column ---------- */
+            .page {
+                margin-left: var(--rail-w);
+            }
+            .hero {
+                display: grid;
+                align-content: end;
+                min-height: calc(100svh - var(--bar-h));
+                padding-bottom: 3rem;
+                color: #fff;
+                background:
+                    linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 60%),
+                    radial-gradient(50% 45% at 72% 35%, #e8a35a55, transparent 70%),
+                    radial-gradient(70% 60% at 20% 80%, #b3141d33, transparent 70%),
+                    linear-gradient(160deg, #2b2f3a, #12141a 70%);
+            }
+            .hero small {
+                font-size: 0.8rem;
+                letter-spacing: 0.25em;
+                text-transform: uppercase;
+                opacity: 0.7;
+            }
+            .hero h1 {
+                max-width: 40rem;
+                margin-top: 0.5rem;
+                font-size: clamp(2rem, 5vw, 3.5rem);
+                line-height: 1.05;
+                letter-spacing: 0.02em;
+                text-transform: uppercase;
+            }
+            .hero p {
+                margin-top: 1rem;
+                max-width: 30rem;
+                opacity: 0.8;
+            }
+            .intro {
+                padding: 4rem 0 2rem;
+            }
+            .intro h2 {
+                font-size: 1.5rem;
+                letter-spacing: -0.01em;
+            }
+            .intro p {
+                max-width: 46rem;
+                margin-top: 0.75rem;
+                color: var(--muted);
+            }
+            .intro code {
+                font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+                padding: 0.1em 0.35em;
+                border-radius: 0.3em;
+                background: var(--soft);
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 1.25rem;
+            }
+            .row a,
+            .scheme {
+                font-size: 0.85rem;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+            }
+            .row [aria-current="true"] {
+                color: var(--bg);
+                background: var(--ink);
+                border-color: var(--ink);
+            }
+            .scheme {
+                display: inline-flex;
+                gap: 0.25rem;
+                margin-top: 1.25rem;
+                padding: 0.25rem;
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                border-radius: 999px;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--ink);
+            }
+            .cards {
+                display: grid;
+                gap: 1rem;
+                padding: 2rem 0 6rem;
+            }
+            @media (width >= 48rem) {
+                .cards {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            @media (width >= 80rem) {
+                .cards {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+            .card {
+                display: grid;
+                align-content: end;
+                min-height: 20rem;
+                padding: 1.25rem;
+                color: #fff;
+                background:
+                    linear-gradient(to top, rgb(0 0 0 / 0.6), transparent 60%),
+                    linear-gradient(160deg, #4a4540, #191715);
+            }
+            .card h3 {
+                font-size: 1.125rem;
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+            }
+            .card p {
+                opacity: 0.75;
+                font-size: 0.9rem;
+            }
+            .foot {
+                padding: 2rem 0;
+                border-top: 1px solid var(--line);
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+
+            /* ---------- The menu ----------
+               On a phone: a drawer from the right, 80% wide up to 20.625rem,
+               its scroll lock and backdrop as any sidebar.
+
+               From 64rem: the same element, a column down the left. It stays
+               "closed" there (the package's default), so it never locks the
+               page and Escape leaves it be; the CSS below simply shows it,
+               in place, without moving. */
+            .rail {
+                --pg-sidebar-width: min(80%, 20.625rem);
+                color: var(--rail-ink);
+                background: var(--rail);
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.75);
+            }
+            @media (width >= 64rem) {
+                .rail {
+                    left: 0;
+                    right: auto;
+                    width: var(--rail-w);
+                    translate: none;
+                    visibility: visible;
+                    transition: none;
+                    box-shadow: none;
+                }
+            }
+
+            /* Up: on a phone the close button; from 64rem the mark. */
+            .rail-up {
+                display: flex;
+                justify-content: flex-end;
+                padding: 0.5rem 0.5rem 0;
+            }
+            .rail-up .mark {
+                display: none;
+            }
+            @media (width >= 64rem) {
+                .rail-up {
+                    justify-content: center;
+                    padding: 2.8125rem 0 1rem;
+                }
+                .rail-up .x {
+                    display: none;
+                }
+                .rail-up .mark {
+                    display: grid;
+                }
+                .rail-up .mark-sign {
+                    height: 7rem;
+                }
+                .rail-up .mark-word {
+                    font-size: 0.875rem;
+                }
+            }
+
+            /* Main: the links, centred in what is left; only this scrolls. */
+            .rail-main {
+                display: flex;
+                flex-direction: column;
+            }
+            .rail-nav {
+                padding: 1rem 1.875rem;
+            }
+            .rail-nav ul {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1.1875rem;
+            }
+            @media (width >= 64rem) {
+                .rail-main {
+                    justify-content: center;
+                    /* Short on room: from the top, not cut at both ends. */
+                    justify-content: safe center;
+                }
+                .rail-nav {
+                    align-self: center;
+                    padding: 1rem 0;
+                }
+            }
+            /* Metal letters; a line opens from the middle under the mouse,
+               and stays under the page you are on. */
+            .rail-nav a {
+                position: relative;
+                display: inline-block;
+                padding-bottom: 0.15rem;
+                font-weight: 600;
+                font-size: 1.125rem;
+                letter-spacing: 0.125rem;
+                text-transform: uppercase;
+                background: var(--metal);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+            @media (width >= 64rem) {
+                .rail-nav a {
+                    font-size: 0.8125rem;
+                }
+            }
+            @media (width >= 96rem) {
+                .rail-nav a {
+                    font-size: 1rem;
+                }
+            }
+            .rail-nav a::after {
+                content: "";
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                width: 0;
+                height: 2px;
+                background: linear-gradient(to right, #8f8c8a, #e1e0de 50%, #8f8c8a);
+                transition:
+                    width 0.3s ease,
+                    left 0.3s ease;
+            }
+            .rail-nav [aria-current="page"]::after {
+                left: 0;
+                width: 100%;
+            }
+            @media (hover: hover) {
+                .rail-nav a:hover::after {
+                    left: 0;
+                    width: 100%;
+                }
+            }
+
+            /* Fast contact, as cards: the phone's. */
+            .fast {
+                padding: 1.5rem 1.875rem 2rem;
+                border-top: 1px solid var(--rail-line);
+                margin-top: 1rem;
+            }
+            .fast h2 {
+                font-size: 0.75rem;
+                font-weight: 600;
+                letter-spacing: 0.15em;
+                text-transform: uppercase;
+                opacity: 0.6;
+            }
+            .fast ul {
+                display: grid;
+                gap: 0.5rem;
+                margin-top: 0.75rem;
+            }
+            .fast a {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.6rem 0.75rem;
+                border: 1px solid var(--rail-line);
+                border-radius: 0.6rem;
+            }
+            .fast span {
+                display: grid;
+                line-height: 1.3;
+            }
+            .fast b {
+                font-size: 0.875rem;
+                color: #f2f2f2;
+            }
+            .fast small {
+                font-size: 0.75rem;
+                opacity: 0.7;
+            }
+            @media (width >= 64rem) {
+                .fast {
+                    display: none;
+                }
+            }
+
+            /* Down: from 64rem, the quick icons and the socials. */
+            .rail-down {
+                display: none;
+            }
+            @media (width >= 64rem) {
+                .rail-down {
+                    display: grid;
+                    justify-items: center;
+                    gap: 1.9375rem;
+                    padding: 1rem 0 1.8rem;
+                }
+            }
+            .rail-icons {
+                display: flex;
+                gap: 1.1875rem;
+            }
+            .rail-icons a {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                overflow: hidden;
+                transition: color 0.2s ease;
+            }
+            .rail-icons .icon {
+                width: auto;
+                height: 1.1875rem;
+            }
+            @media (hover: hover) {
+                .rail-icons a:hover {
+                    color: #f2f2f2;
+                }
+            }
+            .rail-copy {
+                font-size: 0.75rem;
+                font-weight: 300;
+                text-align: center;
+                opacity: 0.5;
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- The phone's bar: gone from 64rem, where the column is. -->
+        <header class="bar">
+            <div class="wrap bar-row">
+                <a href="#" class="bar-mark" aria-label="Merrow, home">
+                    <span class="mark-sign"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 36V20a12 12 0 0 1 24 0v16" /><path d="M13 36V20a7 7 0 0 1 14 0v16" /><path d="M18 36V20a2 2 0 0 1 4 0v16" /></svg></span>
+                    <span class="mark-word">merrow</span>
+                </a>
+                <button type="button" class="bar-open" data-pg-target-functions="open-rail">
+                    Menu
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- ========== The menu: one element, two ways ========== -->
+        <nav
+            id="rail"
+            class="rail"
+            aria-label="Menu"
+            data-pg-target="rail"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-up class="rail-up">
+                <button type="button" class="x" aria-label="Close" data-pg-target-functions="close-rail"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+                <a href="#" class="mark" aria-label="Merrow, home">
+                    <span class="mark-sign"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 36V20a12 12 0 0 1 24 0v16" /><path d="M13 36V20a7 7 0 0 1 14 0v16" /><path d="M18 36V20a2 2 0 0 1 4 0v16" /></svg></span>
+                    <span class="mark-word">merrow</span>
+                </a>
+            </div>
+            <div data-pg-sidebar-main class="rail-main">
+                <div class="rail-nav">
+                    <ul>
+                        <li><a href="#" aria-current="page">Homepage</a></li>
+                        <li><a href="#">About us</a></li>
+                        <li><a href="#">Services</a></li>
+                        <li><a href="#">Projects</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+                <section class="fast" aria-label="Fast contact">
+                    <h2>Fast contact</h2>
+                    <ul>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg><span><b>Telephone</b><small>Customer services</small></span></a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l1.3-3.9A8 8 0 1 1 7.7 19.3L3 20" /></svg><span><b>Message 7/24</b><small>A representative</small></span></a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="12" cy="12" r="3.5" /><path d="M16.5 7.5v.01" /></svg><span><b>Social</b><small>Direct message</small></span></a></li>
+                        <li><a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg><span><b>Address</b><small>Open on the map</small></span></a></li>
+                    </ul>
+                </section>
+            </div>
+            <div data-pg-sidebar-down class="rail-down">
+                <div class="rail-icons" aria-label="Contact">
+                    <a href="#" aria-label="Telephone"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg></a>
+                    <a href="#" aria-label="Message"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l1.3-3.9A8 8 0 1 1 7.7 19.3L3 20" /></svg></a>
+                </div>
+                <div class="rail-icons" aria-label="Social">
+                    <a href="#" aria-label="Social one"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="12" cy="12" r="3.5" /><path d="M16.5 7.5v.01" /></svg></a>
+                    <a href="#" aria-label="Social two"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" /><path d="M10 9l5 3-5 3z" /></svg></a>
+                    <a href="#" aria-label="Social three"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg></a>
+                </div>
+                <p class="rail-copy">© Merrow — a made-up brand</p>
+            </div>
+        </nav>
+        <div data-pg-target="rail" data-pg-target-active="false" data-pg-target-functions="close-rail" data-pg-sidebar-backdrop></div>
+
+        <div class="page">
+            <main>
+                <section class="hero">
+                    <div class="wrap">
+                        <small>Interior design · Hotels</small>
+                        <h1>Rooms that people remember.</h1>
+                        <p>Made-up brand, made-up words: a page to hold a menu down its side.</p>
+                    </div>
+                </section>
+
+                <section class="intro wrap">
+                    <h2>One menu, two ways</h2>
+                    <p>
+                        On a computer the menu is a column down the left, always there; the page sits beside it,
+                        <code>margin-left</code> its width. Narrow the window below 64rem: the column goes, a bar comes
+                        on top, and Menu opens the very same element as a drawer from the right — with the phone's
+                        fast-contact cards in place of the column's icons, the scroll lock and the backdrop. No new
+                        attribute: it is a plain <code>data-pg-sidebar</code>. From 64rem the package keeps it closed;
+                        the page's CSS shows it there anyway, so it is never "open" — no lock, no Escape. Widen with it
+                        open and it closes, as any phone menu does.
+                    </p>
+                    <div class="row" aria-label="Scrolling">
+                        <a id="lenis-off" href="?">The browser's own scroll</a>
+                        <a id="lenis-on" href="?lenis">With Lenis</a>
+                    </div>
+                    <div class="row" aria-label="Scrollbar">
+                        <a id="bar-off" href="?">The browser's own bar</a>
+                        <a id="bar-on" href="?bar">With @plusguard/scrollbar</a>
+                    </div>
+                    <div class="scheme" role="group" aria-label="Colour scheme">
+                        <button type="button" data-scheme-choice="system">System</button>
+                        <button type="button" data-scheme-choice="light">Light</button>
+                        <button type="button" data-scheme-choice="dark">Dark</button>
+                    </div>
+                </section>
+
+                <section class="cards wrap" aria-label="Projects">
+                    <article class="card"><h3>Harbour hotel</h3><p>Ninety rooms over the water.</p></article>
+                    <article class="card"><h3>Hill villas</h3><p>Stone, oak and long views.</p></article>
+                    <article class="card"><h3>City clinic</h3><p>Calm rooms for nervous people.</p></article>
+                    <article class="card"><h3>Arcade mall</h3><p>Light from above, all day.</p></article>
+                </section>
+            </main>
+
+            <footer class="foot">
+                <div class="wrap">© Merrow — a made-up brand for an example. <a href="../../">← All sidebars</a></div>
+            </footer>
+        </div>
+
+        <script type="module">
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
+            import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+
+            // ?bar: one bar for the page, one beside each panel's main floor.
+            const strip = (scrolls) =>
+                `<div data-pg-scrollbar="${scrolls}"><div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div></div>`;
+            if (query.has("bar")) {
+                document.body.insertAdjacentHTML("afterbegin", strip(""));
+                document.querySelectorAll("[data-pg-sidebar-main]").forEach((main) => {
+                    const panel = main.closest("[data-pg-sidebar]");
+                    main.id ||= `${panel.getAttribute("data-pg-target").split(" ")[0]}-main`;
+                    main.insertAdjacentHTML("afterend", strip(`#${main.id}`));
+                });
+            }
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true, autoToggle: true });
+            }
+
+            initSidebar(); // first: a sidebar the address opens is on its side
+            initTargetFunctions();
+
+            if (query.has("bar")) {
+                const { initScrollbar } = await import("https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/dist/index.js");
+                initScrollbar();
+            }
+
+
+            // The switches keep the rest of the address.
+            const link = (id, key, on) => {
+                const next = new URLSearchParams(query);
+                if (on) next.set(key, "");
+                else next.delete(key);
+                const a = document.getElementById(id);
+                a.href = "?" + next.toString().replace(/=(&|$)/g, "$1");
+                if (query.has(key) === on) a.setAttribute("aria-current", "true");
+            };
+            link("lenis-off", "lenis", false);
+            link("lenis-on", "lenis", true);
+            link("bar-off", "bar", false);
+            link("bar-on", "bar", true);
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

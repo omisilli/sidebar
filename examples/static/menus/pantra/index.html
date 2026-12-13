@@ -1,0 +1,1303 @@
+<!doctype html>
+<!-- A custom menu: a shop's header in three floors — service links, then
+     the mark, the search, the account, the orders and the cart, then the
+     grey bar of categories. The account and the cart open their boxes
+     under the mouse with CSS alone; each box hangs from a strip that
+     touches its button, so the mouse never crosses a gap. The categories
+     open their panels as on the greenrow page. On a phone: one bar stays at
+     the top, the search under it scrolls away, and the drawer comes from
+     the left in its three floors — the mark and the cross up, the
+     categories in the middle, and down, where it stays in sight, sign in,
+     the orders and the cart with their counts. Each category is a step
+     with its showcases. Made-up brand and words. Open by double-clicking:
+     the modules load from jsDelivr. ?lenis and ?bar as on the main
+     example. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Pantra — sidebar custom menu</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <style>
+            :root {
+                --bg: #ffffff;
+                --surface: #ffffff;
+                --bar: #f4f4f4;
+                --field: #f3f3f3;
+                --soft: #eaeaea;
+                --ink: #222222;
+                --ink-2: #474747;
+                --muted: #767676;
+                --icon: #a9a9a9;
+                --line: #d7d7d7;
+                --divide: #cccccc;
+                --red: #de0404;
+                --red-2: #f30303;
+                --blue: #3665f3;
+                --bar-h: 3.5rem;
+                color-scheme: light;
+            }
+            :root[data-scheme="dark"] {
+                --bg: #111111;
+                --surface: #1b1b1b;
+                --bar: #222222;
+                --field: #262626;
+                --soft: #2c2c2c;
+                --ink: #ececec;
+                --ink-2: #cfcfcf;
+                --muted: #9a9a9a;
+                --icon: #8a8a8a;
+                --line: #303030;
+                --divide: #3c3c3c;
+                --blue: #7f9cff;
+                color-scheme: dark;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--ink);
+                background: var(--bg);
+            }
+            button,
+            input {
+                font: inherit;
+                color: inherit;
+            }
+            button {
+                cursor: pointer;
+                border: 0;
+                background: none;
+                padding: 0;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            ul {
+                padding: 0;
+                list-style: none;
+            }
+            .icon {
+                flex: none;
+                width: 1.25rem;
+                height: 1.25rem;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.75;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .wrap {
+                width: calc(100% - 1.875rem);
+                max-width: 87.5rem;
+                margin: 0 auto;
+            }
+            @media (width >= 64rem) {
+                .wrap {
+                    width: calc(100% - 3.5rem);
+                }
+            }
+            .logo {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                font-weight: 800;
+                font-size: 1.375rem;
+                letter-spacing: -0.03em;
+                color: var(--ink);
+            }
+            .logo-sign {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                overflow: hidden;
+                height: 1.75rem;
+            }
+            .logo-sign svg {
+                width: auto;
+                height: 100%;
+            }
+            .logo b {
+                color: var(--red);
+            }
+            @media (width >= 64rem) {
+                .hd .logo {
+                    font-size: 1.75rem;
+                }
+                .hd .logo-sign {
+                    height: 2.5rem;
+                }
+            }
+
+            /* ---------- The header ----------
+               On a phone the middle floor stays at the top and the search
+               under it scrolls away; a shadow comes once the page moves.
+               From 64rem: three floors, in the page. */
+            .hd-spacer {
+                height: var(--bar-h);
+            }
+            .hd-top {
+                display: none;
+            }
+            .hd-mid {
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 160;
+                width: 100%;
+                background: var(--surface);
+                border-bottom: 1px solid var(--line);
+                transition: box-shadow 0.2s;
+            }
+            .hd-mid[data-moved="true"] {
+                border-color: transparent;
+                box-shadow: 0 0 10px -4px rgb(0 0 0 / 0.75);
+            }
+            .mid-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1.25rem;
+                height: var(--bar-h);
+            }
+            .mid-left {
+                display: flex;
+                align-items: center;
+                gap: 0.625rem;
+            }
+            .burger .icon {
+                width: 1.625rem;
+                height: 1.625rem;
+            }
+            .search {
+                position: relative;
+                display: flex;
+                flex: 1;
+                max-width: 40rem;
+            }
+            .search input {
+                width: 100%;
+                height: 2.75rem;
+                padding: 0 2.5rem 0 0.9375rem;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                outline: 0;
+                font-size: 0.8125rem;
+                background: var(--field);
+            }
+            .search input::placeholder {
+                color: var(--muted);
+            }
+            .search input:focus {
+                border: 2px solid var(--red);
+                background: var(--surface);
+            }
+            .search button {
+                position: absolute;
+                top: 0;
+                right: 0;
+                display: grid;
+                place-items: center;
+                width: 2.5rem;
+                height: 100%;
+                color: var(--muted);
+            }
+            .mid-search {
+                display: none;
+            }
+            .phone-search {
+                padding: 0.5rem 0 0.5rem;
+            }
+            @media (width >= 64rem) {
+                .hd-spacer,
+                .phone-search,
+                .burger {
+                    display: none;
+                }
+                .mid-search {
+                    display: flex;
+                }
+                .hd-mid {
+                    position: static;
+                    border: 0;
+                    box-shadow: none;
+                }
+                .mid-row {
+                    height: 4.875rem;
+                }
+                .hd-top {
+                    display: block;
+                    border-bottom: 1px solid var(--line);
+                }
+                .hd-top ul {
+                    display: flex;
+                    justify-content: flex-end;
+                    gap: 1.25rem;
+                    padding: 0.4rem 0;
+                    font-size: 0.75rem;
+                    color: var(--muted);
+                }
+            }
+            @media (hover: hover) {
+                .hd-top a:hover {
+                    color: var(--ink);
+                }
+            }
+
+            /* Account, orders, cart. On a phone only their icons, the
+               cart with a red dot when it holds something. */
+            .mid-right {
+                display: flex;
+                align-items: center;
+                gap: 1.25rem;
+            }
+            .tool {
+                position: relative;
+            }
+            .tool-head {
+                position: relative;
+                display: flex;
+                align-items: center;
+                gap: 0.4375rem;
+                height: 3.5rem;
+                color: var(--ink);
+            }
+            .tool-head > .icon {
+                width: 1.4375rem;
+                height: 1.4375rem;
+            }
+            .tool-text {
+                display: none;
+                line-height: 1.2;
+            }
+            .tool-text b {
+                display: flex;
+                align-items: center;
+                gap: 0.125rem;
+                font-weight: 400;
+                font-size: 0.875rem;
+            }
+            .tool-text small {
+                font-size: 0.625rem;
+            }
+            .tool-text .chev {
+                width: 0.875rem;
+                height: 0.875rem;
+                transition: rotate 0.35s ease;
+            }
+            .dot {
+                position: absolute;
+                top: 0.8125rem;
+                right: -0.125rem;
+                width: 5px;
+                height: 5px;
+                border-radius: 50%;
+                background: var(--red);
+            }
+            .orders {
+                display: none;
+            }
+            @media (width >= 64rem) {
+                .orders {
+                    display: block;
+                }
+                .tool-head {
+                    color: var(--muted);
+                }
+                .tool-head > .icon {
+                    color: var(--icon);
+                }
+                .tool-text {
+                    display: block;
+                }
+                .dot {
+                    display: none;
+                }
+            }
+            @media (hover: hover) {
+                .tool:hover .tool-head {
+                    color: var(--ink);
+                }
+                .tool:hover .tool-head > .icon {
+                    color: var(--muted);
+                }
+                .tool:hover .chev {
+                    rotate: -180deg;
+                }
+            }
+
+            /* Their boxes: CSS alone, from 64rem. Each hangs from the foot
+               of its button with a 4px clear strip, then a triangle, then
+               the white box: the mouse goes down without leaving it. */
+            .drop {
+                position: absolute;
+                top: 100%;
+                right: 0;
+                z-index: 5;
+                display: none;
+                padding-top: 0.25rem;
+            }
+            .drop-box {
+                position: relative;
+                border-radius: 6px;
+                background: var(--surface);
+                box-shadow: 0 3px 16px 10px rgb(0 0 0 / 0.2);
+            }
+            .drop-box::before {
+                content: "";
+                position: absolute;
+                top: -10px;
+                right: 2.5rem;
+                border: 10px solid transparent;
+                border-top: 0;
+                border-bottom-color: var(--surface);
+            }
+            @media (width >= 64rem) {
+                .tool:focus-within > .drop {
+                    display: block;
+                }
+            }
+            @media (width >= 64rem) and (hover: hover) {
+                .tool:hover > .drop {
+                    display: block;
+                }
+            }
+            .account .drop-box {
+                display: grid;
+                gap: 0.625rem;
+                padding: 0.75rem 1rem;
+            }
+            .account .drop-box a {
+                display: grid;
+                place-items: center;
+                width: 12.5rem;
+                height: 2.8125rem;
+                border-radius: 6px;
+            }
+            .sign-in {
+                color: #fff;
+                background: var(--red-2);
+            }
+            .register {
+                color: var(--red);
+                border: 1px solid var(--line);
+                background: var(--bar);
+            }
+            @media (hover: hover) {
+                .sign-in:hover {
+                    background: var(--red);
+                }
+                .register:hover {
+                    border-color: var(--icon);
+                }
+            }
+            .cart .drop {
+                right: -0.75rem;
+            }
+            .cart .drop-box {
+                width: 21.875rem;
+            }
+            .cart-title {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                height: 2.8125rem;
+                padding: 0 0.75rem;
+                border-bottom: 1px solid var(--line);
+            }
+            .cart-title small {
+                font-size: 0.875rem;
+                color: var(--muted);
+            }
+            .cart-empty {
+                display: grid;
+                justify-items: center;
+                gap: 0.9375rem;
+                padding: 1.25rem 0;
+                font-size: 0.875rem;
+                color: var(--muted);
+            }
+
+            /* ---------- The categories, from 64rem ----------
+               As on the greenrow page: each panel inside its title's <li>,
+               :hover and :focus-within; under the open title a blue bar. */
+            .hd-down {
+                display: none;
+            }
+            @media (width >= 64rem) {
+                .hd-down {
+                    display: block;
+                    position: relative;
+                    background: var(--bar);
+                }
+            }
+            .cats {
+                display: flex;
+                justify-content: center;
+            }
+            .cats > li {
+                display: flex;
+                align-items: center;
+            }
+            .cats > li + li::before {
+                content: "";
+                width: 1px;
+                height: 2rem;
+                background: var(--divide);
+            }
+            .cat {
+                position: relative;
+                display: flex;
+                justify-content: center;
+                padding: 1.1875rem 1.875rem;
+                font-size: 0.875rem;
+                line-height: 1.25;
+                color: var(--ink-2);
+            }
+            .cat::after {
+                content: "";
+                position: absolute;
+                bottom: 0;
+                width: 71%;
+                height: 3px;
+                border-radius: 3px 3px 0 0;
+            }
+            .cats > li:focus-within > .cat {
+                color: var(--blue);
+            }
+            .cats > li:focus-within > .cat::after {
+                background: var(--blue);
+            }
+            @media (hover: hover) {
+                .cats > li:hover > .cat {
+                    color: var(--blue);
+                }
+                .cats > li:hover > .cat::after {
+                    background: var(--blue);
+                }
+            }
+            .mega {
+                position: absolute;
+                top: 100%;
+                left: 50%;
+                z-index: 150;
+                translate: -50% 0;
+                display: none;
+                grid-template-columns: 30% 70%;
+                width: min(100% - 3.5rem, 84.125rem);
+                background: var(--surface);
+                border-radius: 0 0 6px 6px;
+                box-shadow: 0 15px 15px 5px rgb(34 34 34 / 0.15);
+            }
+            .cats > li:focus-within > .mega {
+                display: grid;
+            }
+            @media (hover: hover) {
+                .cats > li:hover > .mega {
+                    display: grid;
+                }
+            }
+            .mega-list {
+                display: flex;
+                flex-direction: column;
+                min-height: 17rem;
+            }
+            .mega-head,
+            .mega-row {
+                display: flex;
+                align-items: center;
+                padding: 0 0.9375rem;
+                font-size: 0.8125rem;
+            }
+            .mega-head {
+                height: 3.125rem;
+                gap: 0.4375rem;
+                font-weight: 600;
+            }
+            .mega-head .icon {
+                width: 0.875rem;
+                height: 0.875rem;
+                stroke-width: 2.25;
+                transition: translate 0.2s;
+            }
+            .mega-row {
+                justify-content: space-between;
+                height: 2.6875rem;
+                font-weight: 500;
+            }
+            .mega-row .icon {
+                width: 1.0625rem;
+                height: 1.0625rem;
+                stroke-width: 2;
+            }
+            @media (hover: hover) {
+                .mega-head:hover .icon {
+                    translate: 0.25rem 0;
+                }
+                .mega-row:hover {
+                    background: var(--soft);
+                }
+            }
+            .mega-shows {
+                display: flex;
+                align-items: center;
+                gap: 0.9375rem;
+                padding: 0.9375rem;
+                border-left: 1px solid var(--line);
+            }
+            /* The cards follow the row under the mouse and stay as the mouse
+               goes on to them: a set for the category, one for each
+               product. CSS cannot remember the last row, so each row is a
+               data-pg-sidebar-hover trigger; leaving the category
+               (data-pg-sidebar-leave on its <li>) brings its own back. */
+            .mega-set {
+                display: none;
+                flex: 1;
+                gap: 0.9375rem;
+            }
+            .mega-set[data-pg-target-active="true"] {
+                display: flex;
+            }
+            .mega-set .show {
+                flex: 1;
+                height: 15.125rem;
+            }
+            .mega-row[aria-expanded="true"] {
+                background: var(--soft);
+            }
+
+            /* A showcase, drawn: a shop's would be its photo. */
+            .show {
+                position: relative;
+                display: block;
+                overflow: hidden;
+                border-radius: 6px;
+                background:
+                    radial-gradient(circle at 72% 32%, var(--show-a) 0 13%, transparent 14%),
+                    radial-gradient(circle at 88% 72%, var(--show-a) 0 11%, transparent 12%),
+                    radial-gradient(circle at 58% 78%, var(--show-a) 0 9%, transparent 10%),
+                    linear-gradient(135deg, var(--show-b), #1a0f0a);
+            }
+            .show-box {
+                position: absolute;
+                top: 50%;
+                left: 6%;
+                translate: 0 -50%;
+                display: grid;
+                justify-items: center;
+                width: 7.5rem;
+                padding: 0.9rem 0.7rem 0.6rem;
+                text-align: center;
+                color: #222;
+                background: #fff;
+            }
+            .show-box b {
+                padding-bottom: 0.6rem;
+                border-bottom: 1px solid #222;
+                font-size: 0.625rem;
+                font-weight: 500;
+                line-height: 1.4;
+                text-transform: uppercase;
+            }
+            .show-box small {
+                padding-top: 0.35rem;
+                font-size: 0.5rem;
+            }
+
+            /* ---------- The page ---------- */
+            .campaign {
+                display: grid;
+                place-items: center;
+                min-height: 9rem;
+                margin-top: 0.5rem;
+                border-radius: 6px;
+                font-weight: 700;
+                font-size: clamp(1.25rem, 3vw, 2rem);
+                color: #fff;
+                background: linear-gradient(90deg, #b3121b, #e8553a);
+            }
+            @media (width >= 64rem) {
+                .campaign {
+                    margin-top: 1.25rem;
+                }
+            }
+            .intro {
+                padding: 3rem 0 2rem;
+            }
+            .intro h2 {
+                font-size: 1.5rem;
+                letter-spacing: -0.01em;
+            }
+            .intro p {
+                max-width: 48rem;
+                margin-top: 0.75rem;
+                color: var(--muted);
+            }
+            .intro code {
+                font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+                padding: 0.1em 0.35em;
+                border-radius: 0.3em;
+                background: var(--field);
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 1.25rem;
+            }
+            .row a,
+            .scheme {
+                font-size: 0.85rem;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+            }
+            .row [aria-current="true"] {
+                color: var(--bg);
+                background: var(--ink);
+                border-color: var(--ink);
+            }
+            .scheme {
+                display: inline-flex;
+                gap: 0.25rem;
+                margin-top: 1.25rem;
+                padding: 0.25rem;
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                border-radius: 999px;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--ink);
+            }
+            .products {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+                padding: 1rem 0 6rem;
+            }
+            @media (width >= 64rem) {
+                .products {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+            .product {
+                display: grid;
+                gap: 0.25rem;
+                font-size: 0.9rem;
+            }
+            .product-img {
+                aspect-ratio: 1;
+                border-radius: 6px;
+                background: linear-gradient(160deg, #f3d9c4, #c77b4a);
+            }
+            .product b {
+                color: var(--red);
+            }
+            .foot {
+                padding: 2rem 0;
+                border-top: 1px solid var(--line);
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+
+            /* ---------- The phone's drawer ----------
+               From the left, in three floors: up the mark and the cross,
+               the categories in the middle, and down — always in sight —
+               sign in, the orders and the cart. Each category a step over
+               it; all share "sall". */
+            .side {
+                --pg-sidebar-from: left;
+                --pg-sidebar-width: min(85%, 20rem);
+                background: var(--surface);
+            }
+            .side-up {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 3.5rem;
+                padding: 0 0.9375rem 0 0.625rem;
+                background: var(--bar);
+            }
+            .side-up .logo {
+                font-size: 1.125rem;
+            }
+            .side-up .logo-sign {
+                height: 1.5rem;
+            }
+            .side-up .icon {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+            .side-rows :is(a, button) {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                height: 3.5rem;
+                padding: 0 0.9375rem 0 0.625rem;
+                border-bottom: 1px solid var(--line);
+                font-size: 1rem;
+                text-align: left;
+            }
+            .side-down {
+                padding: 0.75rem 0.625rem;
+                background: var(--bar);
+            }
+            .log {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.5rem;
+            }
+            .log a {
+                display: grid;
+                place-items: center;
+                height: 2.5rem;
+                border-radius: 6px;
+                font-size: 0.9375rem;
+            }
+            .log .register {
+                background: var(--surface);
+            }
+            .limit {
+                display: flex;
+                align-items: center;
+                gap: 0.625rem;
+                margin-top: 0.5rem;
+                padding: 0.5rem 0.3125rem;
+                font-size: 0.9375rem;
+            }
+            .count {
+                min-width: 1.5rem;
+                padding: 0 0.4rem;
+                border-radius: 999px;
+                font-size: 0.75rem;
+                line-height: 1.5rem;
+                text-align: center;
+                color: #fff;
+                background: var(--red);
+            }
+            .step-head {
+                display: flex;
+                align-items: center;
+                height: 3.5rem;
+                padding: 0 0.625rem;
+                background: var(--bar);
+            }
+            .step-head button {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 1rem;
+            }
+            .step-shows {
+                display: grid;
+                gap: 0.5rem;
+                padding: 0.75rem 0.625rem;
+            }
+            .show-phone {
+                height: 8.5rem;
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <header class="hd">
+            <div class="hd-top">
+                <ul class="wrap">
+                    <li><a href="#">Shipping abroad</a></li>
+                    <li><a href="#">Contact us</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Track an order</a></li>
+                    <li><a href="#">Offers</a></li>
+                    <li><a href="#">Help centre</a></li>
+                    <li><a href="#">Questions</a></li>
+                </ul>
+            </div>
+            <div class="hd-spacer"></div>
+            <div class="hd-mid">
+                <div class="wrap mid-row">
+                    <div class="mid-left">
+                        <button type="button" class="burger" aria-label="Menu" data-pg-target-functions="open-side"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
+                        <a href="#" class="logo"><span class="logo-sign"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="10" width="32" height="24" rx="6" fill="#de0404" /><path d="M12 10a8 8 0 0 1 16 0" fill="none" stroke="#de0404" stroke-width="3" /><circle cx="20" cy="22" r="5" fill="#fff" /></svg></span><span><b>pan</b>tra</span></a>
+                    </div>
+                    <form class="search mid-search" role="search" onsubmit="return false">
+                        <input type="search" placeholder="Type what you are looking for…" aria-label="Search" />
+                        <button type="submit" aria-label="Search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg></button>
+                    </form>
+                    <div class="mid-right">
+                        <div class="tool account">
+                            <a href="#" class="tool-head"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg><span class="tool-text"><b>Sign in <svg class="icon chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></b><small>or register</small></span></a>
+                            <div class="drop">
+                                <div class="drop-box">
+                                    <a href="#" class="sign-in">Sign in</a>
+                                    <a href="#" class="register">Register</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tool orders">
+                            <a href="#" class="tool-head"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" /><path d="M3 7.5 12 12l9-4.5M12 12v9" /></svg><span class="tool-text"><b>Orders</b><small>Track</small></span></a>
+                        </div>
+                        <div class="tool cart">
+                            <a href="#" class="tool-head"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg><span class="dot"></span><span class="tool-text"><b>My cart</b><small>Empty</small></span></a>
+                            <div class="drop">
+                                <div class="drop-box">
+                                    <div class="cart-title"><span>Shopping cart</span><small>Empty</small></div>
+                                    <div class="cart-empty"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg><span>Your cart is empty.</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <form class="search wrap phone-search" role="search" onsubmit="return false">
+                <input type="search" placeholder="Type what you are looking for…" aria-label="Search" />
+                <button type="submit" aria-label="Search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg></button>
+            </form>
+            <nav class="hd-down" aria-label="Categories">
+                <ul class="cats">
+                    <li data-pg-sidebar-leave="close-cdumplings-except-dumplingsall open-dumplingsall">
+                        <a href="#" class="cat">Dumplings</a>
+                        <div class="mega">
+                            <div class="mega-list">
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cdumplings-except-dumplingsall open-dumplingsall">All dumplings <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cdumplings-except-dumplingshandmadedu open-dumplingshandmadedu">Hand-made dumplings <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cdumplings-except-dumplingslittlepill open-dumplingslittlepill">Little pillows <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cdumplings-except-dumplingspouches open-dumplingspouches">Pouches <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cdumplings-except-dumplingsbundles open-dumplingsbundles">Bundles <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cdumplings-except-dumplingsall open-dumplingsall">Others &amp; see all <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                            </div>
+                            <div class="mega-shows">
+                                <div class="mega-set" data-pg-target="cdumplings dumplingsall" data-pg-target-active="true">
+                                    <a href="#" class="show " style="--show-a: #f2c99a; --show-b: #7a3b1c"><span class="show-box"><b>Dumplings folded by hand</b><small>Every morning</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #e8b07a; --show-b: #5a2a14"><span class="show-box"><b>Twenty pieces to a tray</b><small>Freeze and keep</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cdumplings dumplingshandmadedu" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #f2c99a; --show-b: #7a3b1c"><span class="show-box"><b>Hand-made dumplings, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #f2c99a; --show-b: #7a3b1c"><span class="show-box"><b>Hand-made dumplings by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cdumplings dumplingslittlepill" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #e8b07a; --show-b: #5a2a14"><span class="show-box"><b>Little pillows, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #f2c99a; --show-b: #7a3b1c"><span class="show-box"><b>Little pillows by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cdumplings dumplingspouches" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #f2c99a; --show-b: #7a3b1c"><span class="show-box"><b>Pouches, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #f2c99a; --show-b: #7a3b1c"><span class="show-box"><b>Pouches by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cdumplings dumplingsbundles" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #e8b07a; --show-b: #5a2a14"><span class="show-box"><b>Bundles, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #f2c99a; --show-b: #7a3b1c"><span class="show-box"><b>Bundles by the box</b><small>Save on six</small></span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li data-pg-sidebar-leave="close-cpastries-except-pastriesall open-pastriesall">
+                        <a href="#" class="cat">Pastries</a>
+                        <div class="mega">
+                            <div class="mega-list">
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cpastries-except-pastriesall open-pastriesall">All pastries <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cpastries-except-pastriescheeseroll open-pastriescheeseroll">Cheese rolls <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cpastries-except-pastriesspinachpie open-pastriesspinachpie">Spinach pie <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cpastries-except-pastriestwistedpas open-pastriestwistedpas">Twisted pastry <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cpastries-except-pastriesall open-pastriesall">Others &amp; see all <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                            </div>
+                            <div class="mega-shows">
+                                <div class="mega-set" data-pg-target="cpastries pastriesall" data-pg-target-active="true">
+                                    <a href="#" class="show " style="--show-a: #f4d58a; --show-b: #7a4a12"><span class="show-box"><b>Layered, rolled, baked</b><small>Warm from the oven</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #e9c26a; --show-b: #5e3a10"><span class="show-box"><b>A tray for the weekend</b><small>Family size</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cpastries pastriescheeseroll" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #f4d58a; --show-b: #7a4a12"><span class="show-box"><b>Cheese rolls, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #f4d58a; --show-b: #7a4a12"><span class="show-box"><b>Cheese rolls by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cpastries pastriesspinachpie" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #e9c26a; --show-b: #5e3a10"><span class="show-box"><b>Spinach pie, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #f4d58a; --show-b: #7a4a12"><span class="show-box"><b>Spinach pie by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cpastries pastriestwistedpas" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #f4d58a; --show-b: #7a4a12"><span class="show-box"><b>Twisted pastry, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #f4d58a; --show-b: #7a4a12"><span class="show-box"><b>Twisted pastry by the box</b><small>Save on six</small></span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li data-pg-sidebar-leave="close-cmeat-except-meatall open-meatall">
+                        <a href="#" class="cat">Meat</a>
+                        <div class="mega">
+                            <div class="mega-list">
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cmeat-except-meatall open-meatall">All meat <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cmeat-except-meatmeatballs open-meatmeatballs">Meatballs <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cmeat-except-meatsausages open-meatsausages">Sausages <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cmeat-except-meatcuredbeef open-meatcuredbeef">Cured beef <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cmeat-except-meatroast open-meatroast">Roast <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cmeat-except-meatall open-meatall">Others &amp; see all <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                            </div>
+                            <div class="mega-shows">
+                                <div class="mega-set" data-pg-target="cmeat meatall" data-pg-target-active="true">
+                                    <a href="#" class="show " style="--show-a: #c8553d; --show-b: #3a120b"><span class="show-box"><b>Meatballs, our recipe</b><small>Grill or pan</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #b34a36; --show-b: #2c0e09"><span class="show-box"><b>Cured the slow way</b><small>Thin sliced</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cmeat meatmeatballs" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #c8553d; --show-b: #3a120b"><span class="show-box"><b>Meatballs, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #c8553d; --show-b: #3a120b"><span class="show-box"><b>Meatballs by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cmeat meatsausages" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #b34a36; --show-b: #2c0e09"><span class="show-box"><b>Sausages, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #c8553d; --show-b: #3a120b"><span class="show-box"><b>Sausages by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cmeat meatcuredbeef" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #c8553d; --show-b: #3a120b"><span class="show-box"><b>Cured beef, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #c8553d; --show-b: #3a120b"><span class="show-box"><b>Cured beef by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cmeat meatroast" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #b34a36; --show-b: #2c0e09"><span class="show-box"><b>Roast, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #c8553d; --show-b: #3a120b"><span class="show-box"><b>Roast by the box</b><small>Save on six</small></span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li data-pg-sidebar-leave="close-cbakery-except-bakeryall open-bakeryall">
+                        <a href="#" class="cat">Bakery</a>
+                        <div class="mega">
+                            <div class="mega-list">
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cbakery-except-bakeryall open-bakeryall">All bakery <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cbakery-except-bakerysourdough open-bakerysourdough">Sourdough <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cbakery-except-bakerybagels open-bakerybagels">Bagels <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cbakery-except-bakerybuns open-bakerybuns">Buns <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cbakery-except-bakeryall open-bakeryall">Others &amp; see all <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                            </div>
+                            <div class="mega-shows">
+                                <div class="mega-set" data-pg-target="cbakery bakeryall" data-pg-target-active="true">
+                                    <a href="#" class="show " style="--show-a: #d9a86c; --show-b: #4a2c12"><span class="show-box"><b>Sourdough, two days long</b><small>Crust and crumb</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #e3b67c; --show-b: #55321a"><span class="show-box"><b>Sesame rings at dawn</b><small>Fresh daily</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cbakery bakerysourdough" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #d9a86c; --show-b: #4a2c12"><span class="show-box"><b>Sourdough, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #d9a86c; --show-b: #4a2c12"><span class="show-box"><b>Sourdough by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cbakery bakerybagels" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #e3b67c; --show-b: #55321a"><span class="show-box"><b>Bagels, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #d9a86c; --show-b: #4a2c12"><span class="show-box"><b>Bagels by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cbakery bakerybuns" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #d9a86c; --show-b: #4a2c12"><span class="show-box"><b>Buns, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #d9a86c; --show-b: #4a2c12"><span class="show-box"><b>Buns by the box</b><small>Save on six</small></span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li data-pg-sidebar-leave="close-cdeli-except-deliall open-deliall">
+                        <a href="#" class="cat">Deli</a>
+                        <div class="mega">
+                            <div class="mega-list">
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cdeli-except-deliall open-deliall">All deli <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cdeli-except-deliolives open-deliolives">Olives <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cdeli-except-delicheeses open-delicheeses">Cheeses <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cdeli-except-delijams open-delijams">Jams <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cdeli-except-delipickles open-delipickles">Pickles <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cdeli-except-deliall open-deliall">Others &amp; see all <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                            </div>
+                            <div class="mega-shows">
+                                <div class="mega-set" data-pg-target="cdeli deliall" data-pg-target-active="true">
+                                    <a href="#" class="show " style="--show-a: #7d8b3a; --show-b: #24300e"><span class="show-box"><b>Olives from three coasts</b><small>Taste first</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #efd9a0; --show-b: #5a4a1c"><span class="show-box"><b>Cheeses aged in caves</b><small>Cut to order</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cdeli deliolives" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #7d8b3a; --show-b: #24300e"><span class="show-box"><b>Olives, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #7d8b3a; --show-b: #24300e"><span class="show-box"><b>Olives by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cdeli delicheeses" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #efd9a0; --show-b: #5a4a1c"><span class="show-box"><b>Cheeses, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #7d8b3a; --show-b: #24300e"><span class="show-box"><b>Cheeses by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cdeli delijams" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #7d8b3a; --show-b: #24300e"><span class="show-box"><b>Jams, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #7d8b3a; --show-b: #24300e"><span class="show-box"><b>Jams by the box</b><small>Save on six</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cdeli delipickles" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #efd9a0; --show-b: #5a4a1c"><span class="show-box"><b>Pickles, made today</b><small>Order by noon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #7d8b3a; --show-b: #24300e"><span class="show-box"><b>Pickles by the box</b><small>Save on six</small></span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="wrap">
+            <a href="#" class="campaign">Free delivery over £40 — this week</a>
+
+            <section class="intro">
+                <h2>A shop's header in three floors</h2>
+                <p>
+                    On a computer, the account and the cart open their boxes under the mouse with CSS alone: each box
+                    hangs from a 4px clear strip at the foot of its button, so the mouse going down never leaves it;
+                    Tab opens them too. The categories are the greenrow page's: each panel inside its title's
+                    <code>&lt;li&gt;</code>, and the cards on the right follow the product under the mouse. On a phone one bar stays at the top and the search under it scrolls away.
+                    The drawer comes from the left in the package's three floors: <code>data-pg-sidebar-up</code> the
+                    mark and the cross, <code>data-pg-sidebar-main</code> the categories, and
+                    <code>data-pg-sidebar-down</code> — always in sight, however long the list — sign in, the orders
+                    and the cart with their counts. Each category is a step with its showcases.
+                </p>
+                <div class="row" aria-label="Scrolling">
+                    <a id="lenis-off" href="?">The browser's own scroll</a>
+                    <a id="lenis-on" href="?lenis">With Lenis</a>
+                </div>
+                <div class="row" aria-label="Scrollbar">
+                    <a id="bar-off" href="?">The browser's own bar</a>
+                    <a id="bar-on" href="?bar">With @plusguard/scrollbar</a>
+                </div>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                    <button type="button" data-scheme-choice="system">System</button>
+                    <button type="button" data-scheme-choice="light">Light</button>
+                    <button type="button" data-scheme-choice="dark">Dark</button>
+                </div>
+            </section>
+
+            <section class="products" aria-label="Best sellers">
+                <article class="product"><div class="product-img"></div>Hand-made dumplings, 1kg<b>£9.90</b></article>
+                <article class="product"><div class="product-img"></div>Cheese rolls, 12<b>£7.50</b></article>
+                <article class="product"><div class="product-img"></div>Meatballs, 500g<b>£8.20</b></article>
+                <article class="product"><div class="product-img"></div>Sourdough loaf<b>£4.10</b></article>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <div class="wrap">© Pantra — a made-up brand for an example. <a href="../../">← All sidebars</a></div>
+        </footer>
+
+        <!-- ========== The phone's drawer and its steps ========== -->
+        <nav class="side" aria-label="Menu" data-pg-target="side sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="side-up">
+                <a href="#" class="logo"><span class="logo-sign"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="10" width="32" height="24" rx="6" fill="#de0404" /><path d="M12 10a8 8 0 0 1 16 0" fill="none" stroke="#de0404" stroke-width="3" /><circle cx="20" cy="22" r="5" fill="#fff" /></svg></span><span><b>pan</b>tra</span></a>
+                <button type="button" aria-label="Close" data-pg-target-functions="close-sall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div data-pg-sidebar-main>
+                <ul class="side-rows">
+                    <li><button type="button" data-pg-target-functions="open-sdumplings">Dumplings <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-spastries">Pastries <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-smeat">Meat <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-sbakery">Bakery <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-sdeli">Deli <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                </ul>
+            </div>
+            <div data-pg-sidebar-down class="side-down">
+                <div class="log">
+                    <a href="#" class="sign-in">Sign in</a>
+                    <a href="#" class="register">Register</a>
+                </div>
+                <a href="#" class="limit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" /><path d="M3 7.5 12 12l9-4.5M12 12v9" /></svg> Order tracking <span class="count">3</span></a>
+                <a href="#" class="limit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg> My cart <span class="count">2</span></a>
+                <a href="#" class="limit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17v.01" /></svg> Help</a>
+            </div>
+        </nav>
+        <section class="side" aria-label="Dumplings" data-pg-target="sdumplings sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="step-head">
+                <button type="button" data-pg-target-functions="close-sdumplings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Dumplings</button>
+            </div>
+            <div data-pg-sidebar-main>
+                <div class="step-shows">
+                    <a href="#" class="show show-phone" style="--show-a: #f2c99a; --show-b: #7a3b1c"><span class="show-box"><b>Dumplings folded by hand</b><small>Every morning</small></span></a>
+                    <a href="#" class="show show-phone" style="--show-a: #e8b07a; --show-b: #5a2a14"><span class="show-box"><b>Twenty pieces to a tray</b><small>Freeze and keep</small></span></a>
+                </div>
+                <ul class="side-rows">
+                    <li><a href="#">All <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Hand-made dumplings <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Little pillows <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Pouches <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Bundles <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="side" aria-label="Pastries" data-pg-target="spastries sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="step-head">
+                <button type="button" data-pg-target-functions="close-spastries"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Pastries</button>
+            </div>
+            <div data-pg-sidebar-main>
+                <div class="step-shows">
+                    <a href="#" class="show show-phone" style="--show-a: #f4d58a; --show-b: #7a4a12"><span class="show-box"><b>Layered, rolled, baked</b><small>Warm from the oven</small></span></a>
+                    <a href="#" class="show show-phone" style="--show-a: #e9c26a; --show-b: #5e3a10"><span class="show-box"><b>A tray for the weekend</b><small>Family size</small></span></a>
+                </div>
+                <ul class="side-rows">
+                    <li><a href="#">All <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Cheese rolls <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Spinach pie <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Twisted pastry <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="side" aria-label="Meat" data-pg-target="smeat sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="step-head">
+                <button type="button" data-pg-target-functions="close-smeat"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Meat</button>
+            </div>
+            <div data-pg-sidebar-main>
+                <div class="step-shows">
+                    <a href="#" class="show show-phone" style="--show-a: #c8553d; --show-b: #3a120b"><span class="show-box"><b>Meatballs, our recipe</b><small>Grill or pan</small></span></a>
+                    <a href="#" class="show show-phone" style="--show-a: #b34a36; --show-b: #2c0e09"><span class="show-box"><b>Cured the slow way</b><small>Thin sliced</small></span></a>
+                </div>
+                <ul class="side-rows">
+                    <li><a href="#">All <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Meatballs <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Sausages <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Cured beef <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Roast <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="side" aria-label="Bakery" data-pg-target="sbakery sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="step-head">
+                <button type="button" data-pg-target-functions="close-sbakery"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Bakery</button>
+            </div>
+            <div data-pg-sidebar-main>
+                <div class="step-shows">
+                    <a href="#" class="show show-phone" style="--show-a: #d9a86c; --show-b: #4a2c12"><span class="show-box"><b>Sourdough, two days long</b><small>Crust and crumb</small></span></a>
+                    <a href="#" class="show show-phone" style="--show-a: #e3b67c; --show-b: #55321a"><span class="show-box"><b>Sesame rings at dawn</b><small>Fresh daily</small></span></a>
+                </div>
+                <ul class="side-rows">
+                    <li><a href="#">All <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Sourdough <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Bagels <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Buns <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="side" aria-label="Deli" data-pg-target="sdeli sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="step-head">
+                <button type="button" data-pg-target-functions="close-sdeli"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Deli</button>
+            </div>
+            <div data-pg-sidebar-main>
+                <div class="step-shows">
+                    <a href="#" class="show show-phone" style="--show-a: #7d8b3a; --show-b: #24300e"><span class="show-box"><b>Olives from three coasts</b><small>Taste first</small></span></a>
+                    <a href="#" class="show show-phone" style="--show-a: #efd9a0; --show-b: #5a4a1c"><span class="show-box"><b>Cheeses aged in caves</b><small>Cut to order</small></span></a>
+                </div>
+                <ul class="side-rows">
+                    <li><a href="#">All <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Olives <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Cheeses <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Jams <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Pickles <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+            </div>
+        </section>
+        <div data-pg-target="side sall" data-pg-target-active="false" data-pg-target-functions="close-sall" data-pg-sidebar-backdrop></div>
+
+        <script>
+            // The phone's bar: a shadow once the page has moved. The page's own.
+            (() => {
+                const bar = document.querySelector(".hd-mid");
+                const check = () => (bar.dataset.moved = String(scrollY > 0));
+                addEventListener("scroll", check, { passive: true });
+                check();
+            })();
+        </script>
+        <script type="module">
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
+            import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+
+            // ?bar: one bar for the page, one beside each panel's main floor.
+            const strip = (scrolls) =>
+                `<div data-pg-scrollbar="${scrolls}"><div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div></div>`;
+            if (query.has("bar")) {
+                document.body.insertAdjacentHTML("afterbegin", strip(""));
+                document.querySelectorAll("[data-pg-sidebar-main]").forEach((main) => {
+                    const panel = main.closest("[data-pg-sidebar]");
+                    main.id ||= `${panel.getAttribute("data-pg-target").split(" ")[0]}-main`;
+                    main.insertAdjacentHTML("afterend", strip(`#${main.id}`));
+                });
+            }
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true, autoToggle: true });
+            }
+
+            initSidebar(); // first: a sidebar the address opens is on its side
+            initTargetFunctions();
+
+            if (query.has("bar")) {
+                const { initScrollbar } = await import("https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/dist/index.js");
+                initScrollbar();
+            }
+
+
+            // The switches keep the rest of the address.
+            const link = (id, key, on) => {
+                const next = new URLSearchParams(query);
+                if (on) next.set(key, "");
+                else next.delete(key);
+                const a = document.getElementById(id);
+                a.href = "?" + next.toString().replace(/=(&|$)/g, "$1");
+                if (query.has(key) === on) a.setAttribute("aria-current", "true");
+            };
+            link("lenis-off", "lenis", false);
+            link("lenis-on", "lenis", true);
+            link("bar-off", "bar", false);
+            link("bar-on", "bar", true);
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,25 @@
+{
+    "name": "@plusguard/sidebar",
+    "version": "1.0.0",
+    "description": "Sidebars in up, main and down floors — from any side, with any motion; opened and closed by @plusguard/target-functions, with Lenis or without. Only the middle floor scrolls, so the close, the title and the button at the bottom are always in reach.",
+    "type": "module",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+        "./index.css": "./index.css"
+    },
+    "files": ["dist", "index.ts", "index.css", "README.md", "LICENSE"],
+    "sideEffects": ["*.css"],
+    "scripts": {
+        "build": "npx -p typescript tsc index.ts --outDir dist --declaration --target es2020 --module es2020 --lib dom,es2020 --strict"
+    },
+    "peerDependencies": {
+        "@plusguard/target-functions": ">=3.3.0"
+    },
+    "publishConfig": { "access": "public" },
+    "license": "MIT",
+    "author": "PlusGuard",
+    "repository": { "type": "git", "url": "git+https://github.com/omisilli/sidebar.git" },
+    "keywords": ["sidebar", "drawer", "off-canvas", "mobile-menu", "bottom-sheet", "target-functions", "lenis", "vanilla"]
+}

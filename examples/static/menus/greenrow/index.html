@@ -1,0 +1,1030 @@
+<!doctype html>
+<!-- A custom menu: a shop's category menu that opens with no script on
+     a computer. Each title's panel is inside its own <li>, so the mouse on
+     the title or on the panel is the mouse on the <li> — :hover keeps it
+     open, :focus-within opens it from the keyboard. The page you are on
+     gives its underline to the title under the mouse. The cards follow
+     the product row under the mouse — data-pg-sidebar-hover, as CSS cannot
+     remember the last one; leaving the <li> (data-pg-sidebar-leave)
+     brings back the category's own. On a phone the same
+     categories are sidebars, each a step with its showcases. Made-up brand
+     and words. Open by double-clicking: the modules load from jsDelivr.
+     ?lenis and ?bar as on the main example. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Greenrow — sidebar custom menu</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <style>
+            :root {
+                --bg: #ffffff;
+                --surface: #ffffff;
+                --bar: #f4f4f4;
+                --soft: #eaeaea;
+                --card: #f1f1f1;
+                --ink: #222222;
+                --navy: #101829;
+                --muted: #6b6f76;
+                --line: #d7d7d7;
+                --divide: #cccccc;
+                --green: #1ea74a;
+                --leaf: #58a55c;
+                color-scheme: light;
+            }
+            :root[data-scheme="dark"] {
+                --bg: #111312;
+                --surface: #1a1c1b;
+                --bar: #202322;
+                --soft: #2a2d2c;
+                --card: #242726;
+                --ink: #e8eae9;
+                --navy: #e8eae9;
+                --muted: #9aa09d;
+                --line: #2e3130;
+                --divide: #3a3d3c;
+                color-scheme: dark;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--ink);
+                background: var(--bg);
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                border: 0;
+                background: none;
+                padding: 0;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            ul {
+                padding: 0;
+                list-style: none;
+            }
+            .icon {
+                flex: none;
+                width: 1.25rem;
+                height: 1.25rem;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.75;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .wrap {
+                width: calc(100% - 1.875rem);
+                max-width: 87.5rem;
+                margin: 0 auto;
+            }
+            @media (width >= 64rem) {
+                .wrap {
+                    width: calc(100% - 5.375rem);
+                }
+            }
+            .logo {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                font-weight: 700;
+                font-size: 1.375rem;
+                letter-spacing: -0.02em;
+                color: var(--navy);
+            }
+            .logo-sign {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                overflow: hidden;
+                height: 2rem;
+            }
+            .logo-sign svg {
+                width: auto;
+                height: 100%;
+            }
+            .logo b {
+                color: var(--leaf);
+            }
+            @media (width >= 64rem) {
+                .hd .logo {
+                    font-size: 1.875rem;
+                }
+                .hd .logo-sign {
+                    height: 3rem;
+                }
+            }
+
+            /* ---------- The header ----------
+               Up: the mark, the telephone, the message line — on a phone,
+               icons and Menu, and it stays at the top. Down, from 64rem: the
+               grey bar of titles. */
+            .hd-up {
+                position: sticky;
+                top: 0;
+                z-index: 200;
+                background: var(--surface);
+                border-bottom: 1px solid var(--line);
+            }
+            .hd-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 3.5rem;
+            }
+            .hd-right {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+            .hd-contact {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                color: var(--navy);
+            }
+            .hd-contact .icon {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+            .hd-contact span {
+                display: none;
+                font-weight: 600;
+                font-size: 1.0625rem;
+            }
+            .hd-contact.chat {
+                color: var(--green);
+            }
+            .hd-menu {
+                display: grid;
+                justify-items: center;
+                font-size: 0.625rem;
+                line-height: 1;
+                color: var(--navy);
+            }
+            .hd-menu .icon {
+                width: 1.625rem;
+                height: 1.625rem;
+            }
+            .nav {
+                display: none;
+            }
+            @media (width >= 64rem) {
+                .hd-up {
+                    position: static;
+                    border: 0;
+                }
+                .hd-row {
+                    height: 5.625rem;
+                }
+                .hd-right {
+                    gap: 1.5625rem;
+                }
+                .hd-contact span {
+                    display: block;
+                }
+                .hd-menu {
+                    display: none;
+                }
+                .nav {
+                    display: block;
+                    position: relative; /* the panels hang from its foot */
+                    z-index: 150;
+                    background: var(--bar);
+                }
+            }
+            @media (hover: hover) {
+                .hd-contact:hover {
+                    opacity: 0.8;
+                }
+            }
+
+            /* ---------- The titles ----------
+               Thin lines between them; under the open one a 3px bar, round
+               on top. */
+            .nav ul {
+                display: flex;
+                justify-content: center;
+            }
+            .nav li {
+                display: flex;
+                align-items: center;
+            }
+            .nav li + li::before {
+                content: "";
+                width: 1px;
+                height: 2rem;
+                background: var(--divide);
+            }
+            .nav-title {
+                position: relative;
+                display: flex;
+                justify-content: center;
+                padding: 1.1875rem 1.875rem;
+                font-weight: 500;
+                font-size: 1.0625rem;
+                line-height: 1.25;
+                color: var(--navy);
+            }
+            .nav-title::after {
+                content: "";
+                position: absolute;
+                bottom: -1px;
+                width: 71%;
+                height: 3px;
+                border-radius: 3px 3px 0 0;
+                background: transparent;
+            }
+            .nav-title[aria-current="page"]::after,
+            .nav li:focus-within > .nav-title::after {
+                background: var(--navy);
+            }
+            /* While another is open, the page's own gives its bar away. */
+            .nav ul:focus-within > li:not(:focus-within) > .nav-title[aria-current="page"]::after {
+                background: transparent;
+            }
+            @media (hover: hover) {
+                .nav li:hover > .nav-title::after {
+                    background: var(--navy);
+                }
+                .nav ul:hover > li:not(:hover) > .nav-title[aria-current="page"]::after {
+                    background: transparent;
+                }
+            }
+
+            /* ---------- The panels: CSS alone ----------
+               Each inside its title's <li>, hung from the bar's foot and
+               centred on the page — not under its title. The mouse on the
+               title or on the panel is on the <li>: one place, no script.
+               The keyboard: Tab onto a title, :focus-within opens it, Tab
+               goes through it. */
+            .mega {
+                position: absolute;
+                top: 100%;
+                left: 50%;
+                translate: -50% 0;
+                display: none;
+                grid-template-columns: 30% 70%;
+                width: min(100% - 3.5rem, 84.125rem);
+                background: var(--surface);
+                border-radius: 0 0 6px 6px;
+                box-shadow: 0 15px 15px 5px rgb(34 34 34 / 0.15);
+            }
+            .nav li:focus-within > .mega {
+                display: grid;
+            }
+            @media (hover: hover) {
+                .nav li:hover > .mega {
+                    display: grid;
+                }
+            }
+            .mega-list {
+                display: flex;
+                flex-direction: column;
+                min-height: 17rem;
+            }
+            .mega-head,
+            .mega-row {
+                display: flex;
+                align-items: center;
+                padding: 0 0.9375rem;
+                font-size: 0.8125rem;
+            }
+            /* "All …" and "Others": bold, their arrow steps on under the mouse. */
+            .mega-head {
+                height: 3.125rem;
+                gap: 0.4375rem;
+                font-weight: 600;
+            }
+            .mega-head .arrow {
+                width: 0.875rem;
+                height: 0.875rem;
+                stroke-width: 2.25;
+                transition: translate 0.2s;
+            }
+            .mega-row {
+                justify-content: space-between;
+                height: 2.6875rem;
+                font-weight: 500;
+            }
+            .mega-row .icon {
+                width: 1.0625rem;
+                height: 1.0625rem;
+                stroke-width: 2;
+            }
+            @media (hover: hover) {
+                .mega-head:hover .arrow {
+                    translate: 0.25rem 0;
+                }
+                .mega-row:hover {
+                    background: var(--soft);
+                }
+            }
+            .mega-shows {
+                display: flex;
+                align-items: center;
+                gap: 0.9375rem;
+                padding: 0.9375rem;
+                border-left: 1px solid rgb(34 34 34 / 0.15);
+            }
+            :root[data-scheme="dark"] .mega-shows {
+                border-color: var(--line);
+            }
+            /* The cards: a set for the category, one for each product. The
+               row under the mouse shows its own and stays so as the mouse
+               goes on to the cards — CSS cannot remember the last row, so
+               each row is a data-pg-sidebar-hover trigger: close the
+               category's other sets, open its own. */
+            .mega-set {
+                display: none;
+                flex: 1;
+                gap: 0.9375rem;
+            }
+            .mega-set[data-pg-target-active="true"] {
+                display: flex;
+            }
+            .mega-set .show {
+                flex: 1;
+                height: 15.125rem;
+            }
+            .mega-row[aria-expanded="true"] {
+                background: var(--soft);
+            }
+
+            /* A showcase: the picture, a white card on it — three lines, a
+               rule, a word. Drawn here; a shop's would be its photo. */
+            .show {
+                position: relative;
+                display: block;
+                overflow: hidden;
+                border-radius: 6px;
+                background:
+                    radial-gradient(circle at 72% 32%, var(--show-a) 0 13%, transparent 14%),
+                    radial-gradient(circle at 88% 72%, var(--show-a) 0 11%, transparent 12%),
+                    radial-gradient(circle at 58% 78%, var(--show-a) 0 9%, transparent 10%),
+                    radial-gradient(circle at 95% 15%, var(--show-a) 0 7%, transparent 8%),
+                    linear-gradient(135deg, var(--show-b), #0d1a10);
+            }
+            .show-box {
+                position: absolute;
+                top: 50%;
+                left: 6%;
+                translate: 0 -50%;
+                display: grid;
+                justify-items: center;
+                width: 7.5rem;
+                padding: 0.9rem 0.7rem 0.6rem;
+                text-align: center;
+                color: #222;
+                background: #fff;
+            }
+            .show-box b {
+                padding-bottom: 0.6rem;
+                border-bottom: 1px solid #222;
+                font-size: 0.625rem;
+                font-weight: 500;
+                line-height: 1.4;
+                text-transform: uppercase;
+            }
+            .show-box small {
+                padding-top: 0.35rem;
+                font-size: 0.5rem;
+            }
+
+            /* ---------- The page ---------- */
+            .hero {
+                display: grid;
+                align-content: center;
+                min-height: 70svh;
+                color: #fff;
+                background:
+                    linear-gradient(100deg, rgb(0 0 0 / 0.55), transparent 65%),
+                    radial-gradient(40% 50% at 75% 50%, #8cc25a88, transparent 70%),
+                    linear-gradient(135deg, #2f5d2a, #11261a);
+            }
+            .hero h1 {
+                max-width: 34rem;
+                font-size: clamp(2rem, 5vw, 3.25rem);
+                line-height: 1.1;
+                letter-spacing: -0.01em;
+            }
+            .hero p {
+                margin-top: 1rem;
+                max-width: 30rem;
+                opacity: 0.85;
+            }
+            .intro {
+                padding: 4rem 0 2rem;
+            }
+            .intro h2 {
+                font-size: 1.5rem;
+                letter-spacing: -0.01em;
+            }
+            .intro p {
+                max-width: 48rem;
+                margin-top: 0.75rem;
+                color: var(--muted);
+            }
+            .intro code {
+                font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+                padding: 0.1em 0.35em;
+                border-radius: 0.3em;
+                background: var(--card);
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 1.25rem;
+            }
+            .row a,
+            .scheme {
+                font-size: 0.85rem;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+            }
+            .row [aria-current="true"] {
+                color: var(--bg);
+                background: var(--ink);
+                border-color: var(--ink);
+            }
+            .scheme {
+                display: inline-flex;
+                gap: 0.25rem;
+                margin-top: 1.25rem;
+                padding: 0.25rem;
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                border-radius: 999px;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--ink);
+            }
+            .cards {
+                display: grid;
+                gap: 1rem;
+                padding: 2rem 0 6rem;
+            }
+            @media (width >= 48rem) {
+                .cards {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            @media (width >= 80rem) {
+                .cards {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+            .card {
+                display: grid;
+                align-content: end;
+                min-height: 16rem;
+                padding: 1.25rem;
+                border-radius: 6px;
+                color: #fff;
+                background:
+                    linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 60%),
+                    linear-gradient(160deg, #6a9a4c, #1d3a1f);
+            }
+            .card h3 {
+                font-size: 1.125rem;
+            }
+            .card p {
+                opacity: 0.8;
+                font-size: 0.9rem;
+            }
+            .foot {
+                padding: 2rem 0;
+                border-top: 1px solid var(--line);
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+
+            /* ---------- The phone's menu ----------
+               From the right, 300px; each category a step over it, with
+               its showcases above its list. All share "sall". */
+            .side {
+                --pg-sidebar-width: min(80%, 18.75rem);
+                background: var(--surface);
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.5);
+            }
+            .side-up {
+                display: flex;
+                align-items: center;
+                height: 3.5rem;
+                padding: 0 0.9375rem 0 0.5rem;
+                border-bottom: 1px solid var(--line);
+            }
+            .side-up .logo {
+                margin: 0 auto;
+                font-size: 1.125rem;
+            }
+            .side-up .logo-sign {
+                height: 1.5rem;
+            }
+            .x {
+                display: inline-grid;
+                place-items: center;
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 50%;
+            }
+            .side-back {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                font-size: 1.1875rem;
+            }
+            .side-main {
+                display: flex;
+                flex-direction: column;
+            }
+            .side-list :is(a, button) {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                padding: 0.75rem 0.9375rem;
+                border-bottom: 1px solid var(--line);
+                font-size: 1.0625rem;
+                text-align: left;
+            }
+            .side-shows {
+                display: grid;
+                gap: 0.5rem;
+                padding: 0.75rem 0.9375rem;
+                border-bottom: 1px solid var(--line);
+            }
+            .show-phone {
+                height: 8.5rem;
+            }
+            .side h2 {
+                padding: 1.5rem 0.9375rem 0.5rem;
+                font-size: 1.25rem;
+            }
+            .side-cards {
+                display: grid;
+                gap: 0.5rem;
+                padding: 0 0.9375rem;
+            }
+            .side-cards a {
+                display: flex;
+                align-items: center;
+                gap: 0.85rem;
+                padding: 0.55rem 0.85rem;
+                border-radius: 0.375rem;
+                background: var(--card);
+            }
+            .side-cards span {
+                display: grid;
+                line-height: 1.3;
+            }
+            .side-cards b {
+                font-size: 0.9375rem;
+            }
+            .side-cards small {
+                font-size: 0.8125rem;
+                color: var(--muted);
+            }
+            .copy {
+                margin-top: auto;
+                padding: 2rem 0.9375rem 1.25rem;
+                font-size: 0.75rem;
+                text-align: center;
+                color: var(--muted);
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <header class="hd">
+            <div class="hd-up">
+                <div class="wrap hd-row">
+                    <a href="#" class="logo"><span class="logo-sign"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34C9 34 6 22 8 8c10 0 22 4 22 16 0 6-4 10-10 10z" fill="#58a55c" /><path d="M20 34c0-10-4-17-11-24" stroke="#fff" stroke-width="2" fill="none" /><path d="M24 12c4-6 10-6 12-6-1 6-4 9-9 10" fill="#e8743b" /></svg></span><span><b>green</b>row</span></a>
+                    <div class="hd-right">
+                        <a href="#" class="hd-contact"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg><span>0555 000 00 00</span></a>
+                        <a href="#" class="hd-contact chat"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l1.3-3.9A8 8 0 1 1 7.7 19.3L3 20" /></svg><span>Message 7/24</span></a>
+                        <button type="button" class="hd-menu" data-pg-target-functions="open-side"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg> Menu</button>
+                    </div>
+                </div>
+            </div>
+            <!-- From 64rem: each title's panel inside its own <li>. -->
+            <nav class="nav" aria-label="Categories">
+                <ul>
+                    <li data-pg-sidebar-leave="close-ctropical-except-tropicalall open-tropicalall">
+                        <a href="#" class="nav-title">Tropical</a>
+                        <div class="mega">
+                            <div class="mega-list">
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-ctropical-except-tropicalall open-tropicalall">All tropical <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-ctropical-except-tropicalavocado open-tropicalavocado">Avocado <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-ctropical-except-tropicalblacksapot open-tropicalblacksapot">Black sapote (chocolate fruit) <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-ctropical-except-tropicalceylongoos open-tropicalceylongoos">Ceylon gooseberry <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-ctropical-except-tropicalsoursopgra open-tropicalsoursopgra">Soursop (graviola) <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-ctropical-except-tropicalall open-tropicalall">Others &amp; see all <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                            </div>
+                            <div class="mega-shows">
+                                <div class="mega-set" data-pg-target="ctropical tropicalall" data-pg-target-active="true">
+                                    <a href="#" class="show " style="--show-a: #c9d86a; --show-b: #5c7f2c"><span class="show-box"><b>Scented as can be — golden linden</b><small>Grown here</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #f0a03a; --show-b: #2f5d2a"><span class="show-box"><b>Washington oranges in every size</b><small>Pick your height</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="ctropical tropicalavocado" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #6f8f3a; --show-b: #24361a"><span class="show-box"><b>Hass avocado, grafted for fruit</b><small>Two years old</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #a3b86b; --show-b: #33421f"><span class="show-box"><b>An avocado for the balcony</b><small>Patio size</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="ctropical tropicalblacksapot" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #4a3326; --show-b: #1d2a14"><span class="show-box"><b>Chocolate fruit, from the tree</b><small>A rare one</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #6b4a35; --show-b: #22301a"><span class="show-box"><b>Black sapote saplings</b><small>Limited</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="ctropical tropicalceylongoos" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #9a2f4a; --show-b: #2a1f22"><span class="show-box"><b>Ceylon gooseberry, sweet and sour</b><small>New this year</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #c25070; --show-b: #3a2430"><span class="show-box"><b>Berries by the bush</b><small>Fast growing</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="ctropical tropicalsoursopgra" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #7fa85a; --show-b: #1f3318"><span class="show-box"><b>Soursop, the green giant</b><small>Warm rooms</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #5f8c48; --show-b: #18281a"><span class="show-box"><b>Graviola in a big pot</b><small>Indoor tropical</small></span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li data-pg-sidebar-leave="close-ccitrus-except-citrusall open-citrusall">
+                        <a href="#" class="nav-title" aria-current="page">Citrus</a>
+                        <div class="mega">
+                            <div class="mega-list">
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-ccitrus-except-citrusall open-citrusall">All citrus <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-ccitrus-except-citrusvariegated open-citrusvariegated">Variegated lemon <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-ccitrus-except-citrusaustralian open-citrusaustralian">Australian red blood <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-ccitrus-except-citrusdwarflemon open-citrusdwarflemon">Dwarf lemon <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-ccitrus-except-citrusbuddhashan open-citrusbuddhashan">Buddha's hand <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-ccitrus-except-citrusall open-citrusall">Others &amp; see all <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                            </div>
+                            <div class="mega-shows">
+                                <div class="mega-set" data-pg-target="ccitrus citrusall" data-pg-target-active="true">
+                                    <a href="#" class="show " style="--show-a: #e2405a; --show-b: #6b1424"><span class="show-box"><b>Raspberries — only a few in stock</b><small>Don't miss out</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #9ccc4c; --show-b: #2f5a1d"><span class="show-box"><b>Key limes, years of know-how</b><small>Know-how</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="ccitrus citrusvariegated" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #e8d35a; --show-b: #3e4a1c"><span class="show-box"><b>Striped lemons, pink inside</b><small>A collector's lemon</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #d7e08a; --show-b: #2d3b1c"><span class="show-box"><b>Variegated leaves all year</b><small>Ornamental</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="ccitrus citrusaustralian" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #b8324a; --show-b: #2b1a1f"><span class="show-box"><b>Red finger limes</b><small>Caviar of citrus</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #d2556b; --show-b: #30202a"><span class="show-box"><b>A lime for the chef</b><small>Kitchen garden</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="ccitrus citrusdwarflemon" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #f2d24a; --show-b: #344a1c"><span class="show-box"><b>Dwarf lemon, fruit in a pot</b><small>Small spaces</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #ffe27a; --show-b: #2a3a1a"><span class="show-box"><b>Lemons on the windowsill</b><small>Easy care</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="ccitrus citrusbuddhashan" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #f0c040; --show-b: #3a3a18"><span class="show-box"><b>Buddha's hand, all scent</b><small>Unusual</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #e6b13a; --show-b: #2e3216"><span class="show-box"><b>A citron to talk about</b><small>Rare</small></span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li data-pg-sidebar-leave="close-cherbal-except-herbalall open-herbalall">
+                        <a href="#" class="nav-title">Herbal</a>
+                        <div class="mega">
+                            <div class="mega-list">
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cherbal-except-herbalall open-herbalall">All herbal <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cherbal-except-herballinden open-herballinden">Linden <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cherbal-except-herballavender open-herballavender">Lavender <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cherbal-except-herbalrosemary open-herbalrosemary">Rosemary <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cherbal-except-herbalbaylaurel open-herbalbaylaurel">Bay laurel <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cherbal-except-herbalall open-herbalall">Others &amp; see all <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                            </div>
+                            <div class="mega-shows">
+                                <div class="mega-set" data-pg-target="cherbal herbalall" data-pg-target-active="true">
+                                    <a href="#" class="show " style="--show-a: #a98be0; --show-b: #3e2f6b"><span class="show-box"><b>Lavender rows all summer long</b><small>Freshly cut</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #7fae8a; --show-b: #24432c"><span class="show-box"><b>Rosemary for every garden</b><small>Hardy</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cherbal herballinden" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #d8d873; --show-b: #3a4a22"><span class="show-box"><b>Linden for tea and shade</b><small>Old favourite</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #ecec9a; --show-b: #3c4a26"><span class="show-box"><b>Linden blossom in June</b><small>Scented</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cherbal herballavender" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #a98be0; --show-b: #3e2f6b"><span class="show-box"><b>Lavender for the border</b><small>Bees love it</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #c4aef0; --show-b: #3a2d5a"><span class="show-box"><b>Lavender in pots</b><small>Sunny spots</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cherbal herbalrosemary" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #7fae8a; --show-b: #24432c"><span class="show-box"><b>Rosemary, evergreen and tough</b><small>Hardy</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #9cc6a4; --show-b: #223a28"><span class="show-box"><b>Rosemary for the kitchen</b><small>Cook's herb</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cherbal herbalbaylaurel" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #5f9a5a; --show-b: #1c3420"><span class="show-box"><b>Bay laurel, clipped or wild</b><small>Topiary</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #7db46e; --show-b: #203a22"><span class="show-box"><b>Bay leaves from your tree</b><small>Evergreen</small></span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li data-pg-sidebar-leave="close-cindoor-except-indoorall open-indoorall">
+                        <a href="#" class="nav-title">Indoor plants</a>
+                        <div class="mega">
+                            <div class="mega-list">
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cindoor-except-indoorall open-indoorall">All indoor plants <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cindoor-except-indoorfiddleleaf open-indoorfiddleleaf">Fiddle-leaf fig <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cindoor-except-indoormonstera open-indoormonstera">Monstera <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cindoor-except-indoorsnakeplant open-indoorsnakeplant">Snake plant <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-row" data-pg-sidebar-hover data-pg-target-functions="close-cindoor-except-indoorpottedoliv open-indoorpottedoliv">Potted olive <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a>
+                                <a href="#" class="mega-head" data-pg-sidebar-hover data-pg-target-functions="close-cindoor-except-indoorall open-indoorall">Others &amp; see all <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                            </div>
+                            <div class="mega-shows">
+                                <div class="mega-set" data-pg-target="cindoor indoorall" data-pg-target-active="true">
+                                    <a href="#" class="show " style="--show-a: #6fbf8f; --show-b: #1d4a33"><span class="show-box"><b>Big leaves for bright rooms</b><small>Easy care</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #b8b67a; --show-b: #45472a"><span class="show-box"><b>Olive trees in pots</b><small>Mediterranean</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cindoor indoorfiddleleaf" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #5fae6f; --show-b: #1a3a22"><span class="show-box"><b>Fiddle-leaf fig, big and bold</b><small>Bright rooms</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #7cc48a; --show-b: #1e4028"><span class="show-box"><b>A fig for the corner</b><small>Statement plant</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cindoor indoormonstera" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #3f9a5f; --show-b: #123020"><span class="show-box"><b>Monstera, leaves with holes</b><small>Easy care</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #62b47a; --show-b: #163826"><span class="show-box"><b>A young monstera</b><small>Grows fast</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cindoor indoorsnakeplant" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #8bb36a; --show-b: #24361a"><span class="show-box"><b>Snake plant, hard to kill</b><small>Low light</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #a6c47e; --show-b: #2a3a1e"><span class="show-box"><b>Snake plants by the pair</b><small>Bedroom air</small></span></a>
+                                </div>
+                                <div class="mega-set" data-pg-target="cindoor indoorpottedoliv" data-pg-target-active="false">
+                                    <a href="#" class="show " style="--show-a: #b8b67a; --show-b: #45472a"><span class="show-box"><b>Olive trees in pots</b><small>Mediterranean</small></span></a>
+                                    <a href="#" class="show " style="--show-a: #c9c690; --show-b: #3e4026"><span class="show-box"><b>An old olive for the hall</b><small>Ten years old</small></span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="wrap">
+                    <h1>Saplings grown here, sent to your door.</h1>
+                    <p>Made-up brand, made-up words: a page to hold a header and its menus.</p>
+                </div>
+            </section>
+
+            <section class="intro wrap">
+                <h2>A menu that opens with no script</h2>
+                <p>
+                    On a computer, bring the mouse onto a category: its panel opens under the grey bar, centred on the
+                    page. There is no script and no attribute for it — each panel is inside its title's
+                    <code>&lt;li&gt;</code>, so the title and the panel are one place for <code>:hover</code>; Tab
+                    opens it too, by <code>:focus-within</code>. The page you are on — Citrus, here — gives its
+                    underline to the title under the mouse. The cards on the right follow the row under the mouse, and
+                    stay as you go on to them: that needs memory, so each row is a <code>data-pg-sidebar-hover</code>
+                    trigger; "All" brings back the category's own, and so does leaving the category —
+                    <code>data-pg-sidebar-leave</code> on its <code>&lt;li&gt;</code> — so it always opens on them. What CSS alone cannot do: wait — the mouse crossing another title on its way
+                    down opens that one. Where that matters, the other pages here wait with
+                    <code>data-pg-sidebar-leave</code>. On a phone, Menu opens the sidebars: each category a step,
+                    its showcases above its list.
+                </p>
+                <div class="row" aria-label="Scrolling">
+                    <a id="lenis-off" href="?">The browser's own scroll</a>
+                    <a id="lenis-on" href="?lenis">With Lenis</a>
+                </div>
+                <div class="row" aria-label="Scrollbar">
+                    <a id="bar-off" href="?">The browser's own bar</a>
+                    <a id="bar-on" href="?bar">With @plusguard/scrollbar</a>
+                </div>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                    <button type="button" data-scheme-choice="system">System</button>
+                    <button type="button" data-scheme-choice="light">Light</button>
+                    <button type="button" data-scheme-choice="dark">Dark</button>
+                </div>
+            </section>
+
+            <section class="cards wrap" aria-label="Saplings">
+                <article class="card"><h3>Avocado</h3><p>Grafted, two years old.</p></article>
+                <article class="card"><h3>Dwarf lemon</h3><p>Fruit in a pot.</p></article>
+                <article class="card"><h3>Lavender</h3><p>A row for the summer.</p></article>
+                <article class="card"><h3>Monstera</h3><p>Big leaves, little care.</p></article>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <div class="wrap">© Greenrow — a made-up brand for an example. <a href="../../">← All sidebars</a></div>
+        </footer>
+
+        <!-- ========== The phone's menu ========== -->
+        <nav class="side" aria-label="Menu" data-pg-target="side sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="side-up">
+                <button type="button" class="x" aria-label="Close" data-pg-target-functions="close-sall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+                <a href="#" class="logo"><span class="logo-sign"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34C9 34 6 22 8 8c10 0 22 4 22 16 0 6-4 10-10 10z" fill="#58a55c" /><path d="M20 34c0-10-4-17-11-24" stroke="#fff" stroke-width="2" fill="none" /><path d="M24 12c4-6 10-6 12-6-1 6-4 9-9 10" fill="#e8743b" /></svg></span><span><b>green</b>row</span></a>
+            </div>
+            <div data-pg-sidebar-main class="side-main">
+                <ul class="side-list">
+                    <li><button type="button" data-pg-target-functions="open-stropical">Tropical <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-scitrus">Citrus <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-sherbal">Herbal <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-sindoor">Indoor plants <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button></li>
+                </ul>
+                <h2>Contact</h2>
+                <div class="side-cards">
+                    <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg><span><b>Telephone</b><small>Customer services</small></span></a>
+                    <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l1.3-3.9A8 8 0 1 1 7.7 19.3L3 20" /></svg><span><b>Message 7/24</b><small>A representative</small></span></a>
+                    <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg><span><b>Contact page</b><small>Write to us</small></span></a>
+                    <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="12" cy="12" r="3.5" /><path d="M16.5 7.5v.01" /></svg><span><b>Social</b><small>@greenrow</small></span></a>
+                    <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg><span><b>Address</b><small>Open on the map</small></span></a>
+                </div>
+                <p class="copy">© Greenrow — a made-up brand</p>
+            </div>
+        </nav>
+        <section class="side" aria-label="Tropical" data-pg-target="stropical sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="side-up">
+                <button type="button" class="side-back" data-pg-target-functions="close-stropical"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Tropical</button>
+            </div>
+            <div data-pg-sidebar-main class="side-main">
+                <ul class="side-list">
+                    <li><a href="#">All tropical <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+                <div class="side-shows">
+                    <a href="#" class="show show-phone" style="--show-a: #c9d86a; --show-b: #5c7f2c"><span class="show-box"><b>Scented as can be — golden linden</b><small>Grown here</small></span></a>
+                    <a href="#" class="show show-phone" style="--show-a: #f0a03a; --show-b: #2f5d2a"><span class="show-box"><b>Washington oranges in every size</b><small>Pick your height</small></span></a>
+                </div>
+                <ul class="side-list">
+                    <li><a href="#">Avocado <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Black sapote (chocolate fruit) <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Ceylon gooseberry <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Soursop (graviola) <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="side" aria-label="Citrus" data-pg-target="scitrus sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="side-up">
+                <button type="button" class="side-back" data-pg-target-functions="close-scitrus"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Citrus</button>
+            </div>
+            <div data-pg-sidebar-main class="side-main">
+                <ul class="side-list">
+                    <li><a href="#">All citrus <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+                <div class="side-shows">
+                    <a href="#" class="show show-phone" style="--show-a: #e2405a; --show-b: #6b1424"><span class="show-box"><b>Raspberries — only a few in stock</b><small>Don't miss out</small></span></a>
+                    <a href="#" class="show show-phone" style="--show-a: #9ccc4c; --show-b: #2f5a1d"><span class="show-box"><b>Key limes, years of know-how</b><small>Know-how</small></span></a>
+                </div>
+                <ul class="side-list">
+                    <li><a href="#">Variegated lemon <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Australian red blood <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Dwarf lemon <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Buddha's hand <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="side" aria-label="Herbal" data-pg-target="sherbal sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="side-up">
+                <button type="button" class="side-back" data-pg-target-functions="close-sherbal"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Herbal</button>
+            </div>
+            <div data-pg-sidebar-main class="side-main">
+                <ul class="side-list">
+                    <li><a href="#">All herbal <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+                <div class="side-shows">
+                    <a href="#" class="show show-phone" style="--show-a: #a98be0; --show-b: #3e2f6b"><span class="show-box"><b>Lavender rows all summer long</b><small>Freshly cut</small></span></a>
+                    <a href="#" class="show show-phone" style="--show-a: #7fae8a; --show-b: #24432c"><span class="show-box"><b>Rosemary for every garden</b><small>Hardy</small></span></a>
+                </div>
+                <ul class="side-list">
+                    <li><a href="#">Linden <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Lavender <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Rosemary <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Bay laurel <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+            </div>
+        </section>
+        <section class="side" aria-label="Indoor plants" data-pg-target="sindoor sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="side-up">
+                <button type="button" class="side-back" data-pg-target-functions="close-sindoor"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Indoor plants</button>
+            </div>
+            <div data-pg-sidebar-main class="side-main">
+                <ul class="side-list">
+                    <li><a href="#">All indoor plants <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+                <div class="side-shows">
+                    <a href="#" class="show show-phone" style="--show-a: #6fbf8f; --show-b: #1d4a33"><span class="show-box"><b>Big leaves for bright rooms</b><small>Easy care</small></span></a>
+                    <a href="#" class="show show-phone" style="--show-a: #b8b67a; --show-b: #45472a"><span class="show-box"><b>Olive trees in pots</b><small>Mediterranean</small></span></a>
+                </div>
+                <ul class="side-list">
+                    <li><a href="#">Fiddle-leaf fig <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Monstera <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Snake plant <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                    <li><a href="#">Potted olive <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></a></li>
+                </ul>
+            </div>
+        </section>
+        <div data-pg-target="side sall" data-pg-target-active="false" data-pg-target-functions="close-sall" data-pg-sidebar-backdrop></div>
+
+        <script type="module">
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
+            import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+
+            // ?bar: one bar for the page, one beside each panel's main floor.
+            const strip = (scrolls) =>
+                `<div data-pg-scrollbar="${scrolls}"><div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div></div>`;
+            if (query.has("bar")) {
+                document.body.insertAdjacentHTML("afterbegin", strip(""));
+                document.querySelectorAll("[data-pg-sidebar-main]").forEach((main) => {
+                    const panel = main.closest("[data-pg-sidebar]");
+                    main.id ||= `${panel.getAttribute("data-pg-target").split(" ")[0]}-main`;
+                    main.insertAdjacentHTML("afterend", strip(`#${main.id}`));
+                });
+            }
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true, autoToggle: true });
+            }
+
+            initSidebar(); // first: a sidebar the address opens is on its side
+            initTargetFunctions();
+
+            if (query.has("bar")) {
+                const { initScrollbar } = await import("https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/dist/index.js");
+                initScrollbar();
+            }
+
+
+            // The switches keep the rest of the address.
+            const link = (id, key, on) => {
+                const next = new URLSearchParams(query);
+                if (on) next.set(key, "");
+                else next.delete(key);
+                const a = document.getElementById(id);
+                a.href = "?" + next.toString().replace(/=(&|$)/g, "$1");
+                if (query.has(key) === on) a.setAttribute("aria-current", "true");
+            };
+            link("lenis-off", "lenis", false);
+            link("lenis-on", "lenis", true);
+            link("bar-off", "bar", false);
+            link("bar-on", "bar", true);
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

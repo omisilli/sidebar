@@ -1,0 +1,1054 @@
+<!doctype html>
+<!-- A custom menu: an advisers' header in two floors over the first
+     picture, with the logo hanging from the top like a tag, its foot cut
+     on a slant. On a computer two titles have lists that open under the
+     mouse with CSS alone: each list hangs from an empty strip that starts
+     inside its title, so the mouse never crosses a gap, and its fade lasts
+     0.3s with visibility in it — the list stays under the mouse while it
+     fades, CSS's own short wait. The language list is a target that the
+     button toggles; data-pg-sidebar-leave closes it as the mouse leaves,
+     which crosses a small gap. Only one is open at a time: the title
+     under the mouse sends the others away at once. The picture's foot is
+     cut by one shape, a mask on a cover in the page's colour. On a phone: a drawer from the right whose
+     first row holds the cross and the language; the language opens a
+     screen that drops from the top over everything; three titles open
+     steps with a grey head. Made-up brand and words. Open by
+     double-clicking: the modules load from jsDelivr. ?lenis and ?bar as on
+     the main example. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Marlow — sidebar custom menu</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <style>
+            :root {
+                --bg: #ffffff;
+                --surface: #ffffff;
+                --card: #f1f1f1;
+                --head: #f1f1f1;
+                --ink: #000000;
+                --ink-2: #2b2b2b;
+                --muted: #5f5f5f;
+                --line: #dedede;
+                --red: #800000;
+                --red-ink: #910000;
+                --hd-h: 3.0625rem;
+                color-scheme: light;
+            }
+            :root[data-scheme="dark"] {
+                --bg: #121212;
+                --surface: #1a1a1a;
+                --card: #242424;
+                --head: #222222;
+                --ink: #eeeeee;
+                --ink-2: #dddddd;
+                --muted: #a0a0a0;
+                --line: #2e2e2e;
+                --red-ink: #ff6b6b;
+                color-scheme: dark;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--ink);
+                background: var(--bg);
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                border: 0;
+                background: none;
+                padding: 0;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            ul {
+                padding: 0;
+                list-style: none;
+            }
+            .icon {
+                flex: none;
+                width: 1.25rem;
+                height: 1.25rem;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.75;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .tri {
+                flex: none;
+                width: 0.75rem;
+                height: 0.75rem;
+                fill: currentColor;
+            }
+            .serif {
+                font-family: Georgia, "Times New Roman", serif;
+            }
+            .wrap {
+                width: calc(100% - 1.875rem);
+                max-width: 116.4375rem;
+                margin: 0 auto;
+            }
+            @media (width >= 64rem) {
+                .wrap {
+                    width: calc(100% - 3.5rem);
+                }
+            }
+
+            /* ---------- The header ----------
+               On a phone it stays at the top: only its upper floor. From
+               64rem it lies on the picture: the dark-red bar, then the
+               titles. */
+            .hd {
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 160;
+                width: 100%;
+                color: #fff;
+                box-shadow:
+                    0 0 5px 0 rgb(0 0 0 / 0.3),
+                    0 0 1px 0 rgb(0 0 0 / 0.1);
+            }
+            @media (width >= 64rem) {
+                .hd {
+                    position: absolute;
+                    box-shadow: none;
+                }
+            }
+            .hd-up {
+                position: relative;
+                z-index: 2; /* its language list over the titles */
+                background: linear-gradient(90deg, var(--red) 0%, #171717 63%);
+            }
+            .hd-up-row {
+                position: relative;
+                display: flex;
+                justify-content: flex-end;
+                align-items: center;
+                height: var(--hd-h);
+            }
+            @media (width >= 64rem) {
+                .hd-up-row {
+                    height: auto;
+                    padding: 0.9375rem 0 0.8125rem;
+                }
+            }
+
+            /* The logo hangs like a tag: light, its foot cut on a slant, a
+               faint copy behind it for a shadow. */
+            .tag {
+                position: absolute;
+                top: 0;
+                left: 0;
+                z-index: 1;
+                width: 5.625rem;
+                height: 5.625rem;
+            }
+            .tag::before {
+                content: "";
+                position: absolute;
+                bottom: -2px;
+                left: -1px;
+                width: calc(100% + 2px);
+                height: 100%;
+                background: rgb(0 0 0 / 0.1);
+                clip-path: polygon(0 0, 100% 0, 100% 80%, 0 100%);
+            }
+            .tag a {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                padding: 0.625rem 0.625rem 1.5625rem;
+                background: #f8f8f8;
+                clip-path: polygon(0 0, 100% 0, 100% 80%, 0 100%);
+            }
+            .tag-img {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                overflow: hidden;
+                width: 100%;
+            }
+            .tag-img svg {
+                width: 100%;
+                height: auto;
+            }
+            @media (width >= 64rem) {
+                .tag {
+                    width: 6.25rem;
+                    height: 8.125rem;
+                }
+                .tag::before,
+                .tag a {
+                    clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%);
+                }
+                .tag a {
+                    padding: 0.625rem 0.625rem 2.3125rem;
+                }
+            }
+
+            .hd-right {
+                display: flex;
+                align-items: center;
+            }
+            .contacts {
+                display: none;
+                align-items: center;
+                gap: 0.9375rem;
+            }
+            .contacts a {
+                display: flex;
+                align-items: center;
+                gap: 0.3125rem;
+                font-size: 0.8125rem;
+            }
+            .contacts .icon {
+                width: 0.875rem;
+                height: 0.875rem;
+                stroke-width: 2;
+            }
+            @media (hover: hover) {
+                .contacts a:hover {
+                    opacity: 0.7;
+                }
+            }
+            .menu-btn {
+                display: grid;
+                justify-items: center;
+                font-size: 0.625rem;
+                line-height: 1.1;
+            }
+            .menu-btn .icon {
+                width: 1.625rem;
+                height: 1.625rem;
+            }
+            @media (width >= 64rem) {
+                .contacts {
+                    display: flex;
+                }
+                .menu-btn {
+                    display: none;
+                }
+            }
+
+            /* The language list: the button toggles it; leaving it closes
+               it after the package's short wait — the mouse crosses a gap
+               on its way down. */
+            .lang {
+                position: relative;
+                display: none;
+                margin-left: 0.625rem;
+            }
+            @media (width >= 64rem) {
+                .lang {
+                    display: block;
+                }
+            }
+            .lang-head {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+                padding: 0.4375rem 0 0.4375rem 0.5625rem;
+                font-size: 0.8125rem;
+                transition: opacity 0.2s ease;
+            }
+            .lang-head .icon {
+                width: 0.875rem;
+                height: 0.875rem;
+                margin-right: 0.2rem;
+            }
+            .lang-head .tri {
+                width: 0.6875rem;
+                height: 0.6875rem;
+            }
+            .lang-head[aria-expanded="true"] {
+                opacity: 0.7;
+            }
+            @media (hover: hover) {
+                .lang-head:hover {
+                    opacity: 0.7;
+                }
+            }
+            .lang-body {
+                position: absolute;
+                top: 0;
+                left: 50%;
+                z-index: 4;
+                translate: -50% 0.4375rem;
+                visibility: hidden;
+                opacity: 0;
+                border-radius: 3px;
+                background: rgb(0 0 0 / 0.5);
+                backdrop-filter: blur(12px); /* the titles under it, out of the way */
+                -webkit-backdrop-filter: blur(12px);
+                box-shadow:
+                    0 1px 2px 0 rgb(60 64 67 / 0.3),
+                    0 2px 6px 2px rgb(60 64 67 / 0.15);
+            }
+            .lang[data-pg-target-active="true"] .lang-body {
+                visibility: visible;
+                opacity: 1;
+                translate: -50% 2.375rem;
+                transition:
+                    translate 0.2s ease,
+                    visibility 0.3s ease,
+                    opacity 0.5s ease;
+            }
+            .lang-body ul {
+                max-height: 10.75rem;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                scrollbar-width: thin;
+                scrollbar-color: #fff rgb(255 255 255 / 0.7);
+            }
+            .lang-body a {
+                display: block;
+                min-width: 5.3125rem;
+                padding: 0.8125rem 0.6875rem;
+                font-size: 0.875rem;
+            }
+            @media (hover: hover) {
+                .lang-body a:hover {
+                    background: rgb(255 255 255 / 0.4);
+                }
+            }
+
+            /* ---------- The titles, from 64rem ----------
+               Two have lists that open with CSS alone. The list hangs 10px
+               below the title's top — an empty strip, then a triangle and
+               the list — so the mouse goes down without leaving the <li>.
+               Its fade holds visibility: still there, still under the
+               mouse, for 0.3s after the mouse goes. */
+            .hd-down {
+                display: none;
+            }
+            @media (width >= 64rem) {
+                .hd-down {
+                    display: block;
+                }
+            }
+            .nav {
+                display: flex;
+                justify-content: flex-end;
+                padding-top: 1.5625rem;
+            }
+            .nav > li {
+                position: relative;
+                margin-left: 2.8125rem;
+            }
+            .nav > li > a {
+                display: flex;
+                align-items: center;
+                gap: 0.4375rem;
+                font-weight: 700;
+                font-size: 1.0625rem;
+                transition: color 0.15s ease;
+            }
+            .nav > li > a .tri {
+                width: 0.875rem;
+                height: 0.875rem;
+            }
+            @media (hover: hover) {
+                .nav > li > a:hover {
+                    color: rgb(255 255 255 / 0.7);
+                }
+            }
+            .sub {
+                position: absolute;
+                top: 0.625rem;
+                left: 50%;
+                padding-top: 1.5625rem;
+                translate: -50% -0.9375rem;
+                opacity: 0;
+                visibility: hidden;
+                transition:
+                    translate 0.3s ease,
+                    opacity 0.3s ease,
+                    visibility 0.3s ease;
+            }
+            .nav > li:focus-within > .sub {
+                translate: -50% 0.5625rem;
+                opacity: 1;
+                visibility: visible;
+            }
+            @media (hover: hover) {
+                .nav > li:hover > .sub {
+                    translate: -50% 0.5625rem;
+                    opacity: 1;
+                    visibility: visible;
+                }
+            }
+            /* One at a time. The title under the mouse wins: the other
+               list goes at once, without its fade — even one the keyboard
+               opened. While the language list is open, the lists stay shut
+               unless the mouse or the keyboard is on them; the language
+               list hides while the mouse or the keyboard is on a title,
+               and closes itself as the mouse has left it. */
+            .nav:has(> li:hover) > li:not(:hover) > .sub,
+            .hd:has(.lang[data-pg-target-active="true"]) .nav > li:not(:hover, :focus-within) > .sub {
+                opacity: 0;
+                visibility: hidden;
+                transition: none;
+            }
+            .hd:has(.nav > li:hover, .nav > li:focus-within) .lang-body {
+                opacity: 0;
+                visibility: hidden;
+                transition: none;
+            }
+            .sub ul {
+                position: relative;
+                border-radius: 3px;
+                background: rgb(0 0 0 / 0.39);
+            }
+            .sub ul::before {
+                content: "";
+                position: absolute;
+                top: -9px;
+                left: 50%;
+                translate: -50% 0;
+                border: 9px solid transparent;
+                border-top: 0;
+                border-bottom-color: rgb(0 0 0 / 0.39);
+            }
+            .sub a {
+                display: block;
+                min-width: 9.375rem;
+                max-width: 11.25rem;
+                padding: 0.625rem 0.9375rem;
+                font-weight: 700;
+                text-shadow: 1px 1px 0 rgb(0 0 0 / 0.3);
+            }
+            .sub li:first-child a {
+                border-radius: 3px 3px 0 0;
+            }
+            .sub li:last-child a {
+                border-radius: 0 0 3px 3px;
+            }
+            @media (hover: hover) {
+                .sub a:hover {
+                    background: rgb(255 255 255 / 0.4);
+                }
+            }
+
+            /* ---------- The page ---------- */
+            .hero {
+                display: grid;
+                align-content: center;
+                min-height: 100svh;
+                padding: 9rem 0 max(8rem, 22vw);
+                color: #fff;
+                background:
+                    linear-gradient(90deg, rgb(10 10 10 / 0.75) 10%, rgb(128 0 0 / 0.45)),
+                    radial-gradient(22% 45% at 66% 45%, #c9a58a, transparent 70%),
+                    radial-gradient(30% 60% at 68% 95%, #8b6a4e, transparent 70%),
+                    linear-gradient(135deg, #3b3632, #1b1917);
+                position: relative;
+                overflow: hidden;
+            }
+            /* The cut at its foot: the page's colour, masked by one shape —
+               the left edge slants in and turns round at the bottom, the
+               foot climbs to the right. As wide as the picture, at its
+               bottom. */
+            .hero::after {
+                content: "";
+                position: absolute;
+                inset: 0 0 -1px;
+                background: var(--bg);
+                pointer-events: none;
+                --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1919 384.5'%3E%3Cpath d='M247.26 380.45A120.43 120.43 0 0 1 120.43 305.1L0 0V384.5H1919V173.59Z'/%3E%3C/svg%3E");
+                -webkit-mask: var(--cut) bottom / 100% auto no-repeat;
+                mask: var(--cut) bottom / 100% auto no-repeat;
+            }
+            .hero-text {
+                max-width: 46rem;
+            }
+            @media (width >= 64rem) {
+                .hero-text {
+                    margin-left: 8.5rem;
+                }
+            }
+            .hero h1 {
+                font-weight: 700;
+                font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+                line-height: 1.15;
+            }
+            .hero small {
+                display: block;
+                margin-top: 1.75rem;
+                font-weight: 700;
+                font-size: 1rem;
+                text-transform: uppercase;
+            }
+            .hero p {
+                margin-top: 1.5rem;
+                max-width: 36rem;
+                font-size: 1.125rem;
+                line-height: 1.8;
+            }
+            .intro {
+                padding: 2rem 0;
+            }
+            .intro h2 {
+                font-size: 1.5rem;
+                letter-spacing: -0.01em;
+            }
+            .intro p {
+                max-width: 48rem;
+                margin-top: 0.75rem;
+                color: var(--muted);
+            }
+            .intro code {
+                font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+                padding: 0.1em 0.35em;
+                border-radius: 0.3em;
+                background: var(--card);
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 1.25rem;
+            }
+            .row a,
+            .scheme {
+                font-size: 0.85rem;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+            }
+            .row [aria-current="true"] {
+                color: var(--bg);
+                background: var(--ink);
+                border-color: var(--ink);
+            }
+            .scheme {
+                display: inline-flex;
+                gap: 0.25rem;
+                margin-top: 1.25rem;
+                padding: 0.25rem;
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                border-radius: 999px;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--ink);
+            }
+            .cards {
+                display: grid;
+                gap: 1rem;
+                padding: 2rem 0 6rem;
+            }
+            @media (width >= 48rem) {
+                .cards {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+            .card {
+                padding: 1.5rem;
+                border-top: 3px solid var(--red);
+                background: var(--card);
+            }
+            .card h3 {
+                font-size: 1.25rem;
+            }
+            .card p {
+                margin-top: 0.25rem;
+                color: var(--muted);
+                font-size: 0.95rem;
+            }
+            .foot {
+                padding: 2rem 0;
+                border-top: 1px solid var(--line);
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+
+            /* ---------- The phone's drawer ----------
+               From the right; its first row holds the cross and the
+               language. Three titles open steps over it, with a grey head;
+               all share "sall". */
+            .side {
+                --pg-sidebar-width: min(80%, 20.625rem);
+                color: var(--ink);
+                background: var(--surface);
+                box-shadow: 0 0 15px -4px rgb(0 0 0 / 0.75);
+            }
+            .side-main {
+                display: flex;
+                flex-direction: column;
+            }
+            .first-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 1.1875rem 0.9375rem 0;
+            }
+            .first-row .x .icon {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+            .lang-open {
+                display: flex;
+                align-items: center;
+                gap: 0.4375rem;
+                font-size: 1.125rem;
+            }
+            .lang-open .icon {
+                width: 1.625rem;
+                height: 1.625rem;
+                stroke-width: 1.5;
+            }
+            .side-nav {
+                padding: 2.5rem 0.9375rem;
+            }
+            .side-steps {
+                padding: 0.9375rem;
+            }
+            :is(.side-nav, .side-steps) :is(a, button) {
+                display: flex;
+                align-items: center;
+                gap: 0.5625rem;
+                padding: 0.5rem 0 0.5rem 0.5rem;
+                font-size: 1.3125rem;
+                text-align: left;
+            }
+            :is(.side-nav, .side-steps) .tri {
+                width: 0.5rem;
+                height: 0.5rem;
+                rotate: -90deg;
+            }
+            .fast {
+                padding: 0 0.9375rem;
+            }
+            .fast h2 {
+                font-family: Georgia, "Times New Roman", serif;
+                font-size: 1.6875rem;
+                color: var(--ink-2);
+            }
+            .fast a {
+                display: flex;
+                align-items: center;
+                height: 3.75rem;
+                margin-top: 0.5rem;
+                border-radius: 3px;
+                color: var(--ink-2);
+                background: var(--card);
+            }
+            .fast-icon {
+                display: grid;
+                place-items: center;
+                flex: none;
+                width: 3.5rem;
+                height: 2.5rem;
+                border-right: 1px solid var(--ink-2);
+            }
+            .fast-icon .icon {
+                width: 1.875rem;
+                height: 1.875rem;
+                stroke-width: 1.5;
+            }
+            .fast span {
+                display: grid;
+                padding-left: 0.75rem;
+                line-height: 1.3125rem;
+            }
+            .fast b {
+                font-size: 1rem;
+            }
+            .copy {
+                margin-top: auto;
+                padding: 9.375rem 0 1.5625rem;
+                font-size: 0.75rem;
+                text-align: center;
+                color: var(--muted);
+            }
+            .step-head {
+                display: flex;
+                align-items: center;
+                height: 3.5rem;
+                padding: 0 0.9375rem;
+                border-bottom: 1px solid var(--line);
+                background: var(--head);
+            }
+            .step-head button {
+                display: flex;
+                align-items: center;
+                gap: 0.625rem;
+                font-size: 1.3125rem;
+            }
+            .step-head .icon {
+                width: 1.8125rem;
+                height: 1.8125rem;
+                stroke-width: 1.5;
+            }
+            .step .copy {
+                padding-top: 3.125rem;
+            }
+
+            /* ---------- The language screen ----------
+               From the top, the whole screen, over the drawer. */
+            .langscreen {
+                --pg-sidebar-from: top;
+                --pg-sidebar-height: 100dvh;
+                --pg-sidebar-layer: 320;
+                color: var(--ink);
+                background: var(--surface);
+            }
+            .langscreen .x {
+                position: absolute;
+                top: 7.5vw;
+                left: 7.5vw;
+                z-index: 1;
+            }
+            .langscreen .x .icon {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+            .lang-list {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                width: 85%;
+                margin: 0 auto;
+                padding: calc(15% + 6px) 0;
+            }
+            .lang-list h2 {
+                margin-top: 1.25rem;
+                font-weight: 500;
+                font-size: 1.3125rem;
+            }
+            .lang-list a {
+                margin-top: 2.5rem;
+                font-size: 1.3125rem;
+            }
+            .lang-list a[aria-current="true"] {
+                font-weight: 600;
+                color: var(--red-ink);
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <header class="hd">
+            <div class="hd-up">
+                <div class="wrap hd-up-row">
+                    <div class="tag">
+                        <a href="#" aria-label="Marlow &amp; Vane"><span class="tag-img"><svg viewBox="0 0 80 64" aria-hidden="true"><circle cx="48" cy="34" r="22" fill="none" stroke="#800000" stroke-width="4" /><path d="M6 44 18 12l10 22 10-22 6 30" fill="none" stroke="#800000" stroke-width="5" stroke-linejoin="round" /><text x="40" y="62" font-size="7" font-family="Arial" font-weight="700" fill="#800000" text-anchor="middle">MARLOW &amp; VANE</text></svg></span></a>
+                    </div>
+                    <div class="hd-right">
+                        <div class="contacts">
+                            <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg> Telephone: (0555) 000 00 00</a>
+                            <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg> Open in maps</a>
+                        </div>
+                        <div class="lang" data-pg-target="lang" data-pg-target-active="false" data-pg-sidebar-leave="close-lang">
+                            <button type="button" class="lang-head" data-pg-target-functions="toggle-lang"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg> English <svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5h10L6 9z" /></svg></button>
+                            <div class="lang-body">
+                                <ul>
+                                    <li><a href="#">Türkçe</a></li>
+                                    <li><a href="#">Français</a></li>
+                                    <li><a href="#">Español</a></li>
+                                    <li><a href="#">中文</a></li>
+                                    <li><a href="#">日本語</a></li>
+                                    <li><a href="#">العربية</a></li>
+                                    <li><a href="#">Русский</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <button type="button" class="menu-btn" data-pg-target-functions="open-side"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg> Menu</button>
+                    </div>
+                </div>
+            </div>
+            <div class="hd-down">
+                <nav class="wrap" aria-label="Pages">
+                    <ul class="nav">
+                        <li><a href="#">Homepage</a></li>
+                        <li>
+                            <a href="#">About us <svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5h10L6 9z" /></svg></a>
+                            <div class="sub">
+                                <ul>
+                                    <li><a href="#">Biography</a></li>
+                                    <li><a href="#">Corporate</a></li>
+                                    <li><a href="#">Vision</a></li>
+                                    <li><a href="#">Mission</a></li>
+                                    <li><a href="#">About the firm</a></li>
+                                    <li><a href="#">Careers</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li><a href="#">Services</a></li>
+                        <li>
+                            <a href="#">Publications <svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5h10L6 9z" /></svg></a>
+                            <div class="sub">
+                                <ul>
+                                    <li><a href="#">Articles</a></li>
+                                    <li><a href="#">Books</a></li>
+                                    <li><a href="#">Presentations</a></li>
+                                    <li><a href="#">Videos</a></li>
+                                    <li><a href="#">Circulars</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="wrap">
+                    <div class="hero-text">
+                        <h1 class="serif">Independent advice on what you earn</h1>
+                        <small>Sworn advisers</small>
+                        <p class="serif">Made-up brand, made-up words: a page to hold a header and its menus.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="intro wrap">
+                <h2>A tag, two floors, and lists that wait a little</h2>
+                <p>
+                    On a computer, About us and Publications open their lists with CSS alone. Each list hangs from an
+                    empty strip that starts inside its title, so the mouse going down never leaves the
+                    <code>&lt;li&gt;</code>; and its fade carries <code>visibility</code> for 0.3s, so the list
+                    stays under the mouse while it goes — CSS's own short wait. The language list opens on a press and
+                    closes as the mouse leaves it: <code>data-pg-sidebar-leave="close-lang"</code>, whose 0.25s carries
+                    the mouse over the gap under the button. Only one is ever open: the title under the mouse sends
+                    the others away at once, without their fade. The foot of the picture is cut by one shape — the
+                    left edge slants in and turns round, the foot climbs to the right — a mask on a cover in the
+                    page's colour. On a phone, Menu opens a drawer from the right: the cross
+                    and the language in its first row; the language drops a screen from the top over everything; About
+                    us, Services and Publications open steps with a grey head.
+                </p>
+                <div class="row" aria-label="Scrolling">
+                    <a id="lenis-off" href="?">The browser's own scroll</a>
+                    <a id="lenis-on" href="?lenis">With Lenis</a>
+                </div>
+                <div class="row" aria-label="Scrollbar">
+                    <a id="bar-off" href="?">The browser's own bar</a>
+                    <a id="bar-on" href="?bar">With @plusguard/scrollbar</a>
+                </div>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                    <button type="button" data-scheme-choice="system">System</button>
+                    <button type="button" data-scheme-choice="light">Light</button>
+                    <button type="button" data-scheme-choice="dark">Dark</button>
+                </div>
+            </section>
+
+            <section class="cards wrap" aria-label="Services">
+                <article class="card"><h3>Certified accounts</h3><p>Signed, checked, filed on time.</p></article>
+                <article class="card"><h3>Tax audits</h3><p>We sit beside you, not across.</p></article>
+                <article class="card"><h3>Company setup</h3><p>From the name to the first invoice.</p></article>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <div class="wrap">© Marlow &amp; Vane — a made-up brand for an example. <a href="../../">← All sidebars</a></div>
+        </footer>
+
+        <!-- ========== The phone's drawer, its steps, the language screen ========== -->
+        <nav class="side" aria-label="Menu" data-pg-target="side sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-main class="side-main">
+                <div class="first-row">
+                    <button type="button" class="x" aria-label="Close" data-pg-target-functions="close-sall"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+                    <button type="button" class="lang-open" data-pg-target-functions="open-langscreen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg> English</button>
+                </div>
+                <ul class="side-nav">
+                    <li><a href="#">Homepage</a></li>
+                    <li><button type="button" data-pg-target-functions="open-sabout">About us <svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5h10L6 9z" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-sservices">Services <svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5h10L6 9z" /></svg></button></li>
+                    <li><button type="button" data-pg-target-functions="open-spubs">Publications <svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5h10L6 9z" /></svg></button></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+                <div class="fast">
+                    <h2>Fast contact</h2>
+                    <a href="#"><span class="fast-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg></span><span><b>Telephone</b>Customer services</span></a>
+                    <a href="#"><span class="fast-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l1.3-3.9A8 8 0 1 1 7.7 19.3L3 20" /></svg></span><span><b>Message 7/24</b>A representative</span></a>
+                    <a href="#"><span class="fast-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="12" cy="12" r="3.5" /><path d="M16.5 7.5v.01" /></svg></span><span><b>Social</b>@marlowvane</span></a>
+                    <a href="#"><span class="fast-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg></span><span><b>Address</b>Open in maps</span></a>
+                </div>
+                <p class="copy">© Marlow &amp; Vane — a made-up brand</p>
+            </div>
+        </nav>
+        <section class="side step" aria-label="About us" data-pg-target="sabout sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="step-head">
+                <button type="button" data-pg-target-functions="close-sabout"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>About us</button>
+            </div>
+            <div data-pg-sidebar-main class="side-main">
+                <ul class="side-steps">
+                    <li><a href="#">Biography</a></li>
+                    <li><a href="#">Corporate</a></li>
+                    <li><a href="#">Vision</a></li>
+                    <li><a href="#">Mission</a></li>
+                    <li><a href="#">About the firm</a></li>
+                    <li><a href="#">Careers</a></li>
+                </ul>
+                <p class="copy">© Marlow &amp; Vane — a made-up brand</p>
+            </div>
+        </section>
+        <section class="side step" aria-label="Services" data-pg-target="sservices sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="step-head">
+                <button type="button" data-pg-target-functions="close-sservices"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Services</button>
+            </div>
+            <div data-pg-sidebar-main class="side-main">
+                <ul class="side-steps">
+                    <li><a href="#">Certified accounts</a></li>
+                    <li><a href="#">Tax audits</a></li>
+                    <li><a href="#">Company setup</a></li>
+                    <li><a href="#">Payroll</a></li>
+                    <li><a href="#">Transfer pricing</a></li>
+                </ul>
+                <p class="copy">© Marlow &amp; Vane — a made-up brand</p>
+            </div>
+        </section>
+        <section class="side step" aria-label="Publications" data-pg-target="spubs sall" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-up class="step-head">
+                <button type="button" data-pg-target-functions="close-spubs"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg>Publications</button>
+            </div>
+            <div data-pg-sidebar-main class="side-main">
+                <ul class="side-steps">
+                    <li><a href="#">Articles</a></li>
+                    <li><a href="#">Books</a></li>
+                    <li><a href="#">Presentations</a></li>
+                    <li><a href="#">Videos</a></li>
+                    <li><a href="#">Circulars</a></li>
+                </ul>
+                <p class="copy">© Marlow &amp; Vane — a made-up brand</p>
+            </div>
+        </section>
+        <div data-pg-target="side sall" data-pg-target-active="false" data-pg-target-functions="close-sall" data-pg-sidebar-backdrop></div>
+
+        <section class="langscreen" aria-label="Language" data-pg-target="langscreen" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-main>
+                <button type="button" class="x" aria-label="Close" data-pg-target-functions="close-langscreen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+                <div class="lang-list">
+                    <h2>Choose a language</h2>
+                    <a href="#" aria-current="true">English</a>
+                    <a href="#">Türkçe</a>
+                    <a href="#">Français</a>
+                    <a href="#">Español</a>
+                    <a href="#">中文</a>
+                    <a href="#">日本語</a>
+                    <a href="#">العربية</a>
+                    <a href="#">Русский</a>
+                </div>
+            </div>
+        </section>
+
+        <script type="module">
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
+            import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+
+            // ?bar: one bar for the page, one beside each panel's main floor.
+            const strip = (scrolls) =>
+                `<div data-pg-scrollbar="${scrolls}"><div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div></div>`;
+            if (query.has("bar")) {
+                document.body.insertAdjacentHTML("afterbegin", strip(""));
+                document.querySelectorAll("[data-pg-sidebar-main]").forEach((main) => {
+                    const panel = main.closest("[data-pg-sidebar]");
+                    main.id ||= `${panel.getAttribute("data-pg-target").split(" ")[0]}-main`;
+                    main.insertAdjacentHTML("afterend", strip(`#${main.id}`));
+                });
+            }
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true, autoToggle: true });
+            }
+
+            initSidebar(); // first: a sidebar the address opens is on its side
+            initTargetFunctions();
+
+            if (query.has("bar")) {
+                const { initScrollbar } = await import("https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/dist/index.js");
+                initScrollbar();
+            }
+
+
+            // The switches keep the rest of the address.
+            const link = (id, key, on) => {
+                const next = new URLSearchParams(query);
+                if (on) next.set(key, "");
+                else next.delete(key);
+                const a = document.getElementById(id);
+                a.href = "?" + next.toString().replace(/=(&|$)/g, "$1");
+                if (query.has(key) === on) a.setAttribute("aria-current", "true");
+            };
+            link("lenis-off", "lenis", false);
+            link("lenis-on", "lenis", true);
+            link("bar-off", "bar", false);
+            link("bar-on", "bar", true);
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

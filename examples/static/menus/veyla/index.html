@@ -1,0 +1,732 @@
+<!doctype html>
+<!-- A custom menu: a clinic's header of glass over the first picture, and
+     on a phone a card that drops from under it — not a drawer from the
+     side. The card is one data-pg-sidebar from the top, narrower than the
+     screen and as tall as what is in it: --pg-sidebar-from: top, a width
+     short of the screen, --pg-sidebar-align: center, --pg-sidebar-top
+     under the header, and it grows into place (--pg-sidebar-scale 0.95,
+     --pg-sidebar-fade 0, --pg-sidebar-shift 0). The header stays over its
+     shade, so its button — the bars turn into a cross by aria-expanded —
+     closes it again. Scrolling down, a second header waits above the page;
+     scrolling up brings it in, with the same button: a few lines of the
+     page's own, no package. Made-up brand and words. Open by
+     double-clicking: the modules load from jsDelivr. ?lenis and ?bar as on
+     the main example. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Veyla — sidebar custom menu</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <style>
+            :root {
+                --bg: #ffffff;
+                --surface: #ffffff;
+                --card: #f3f1ee;
+                --ink: #1f1f1f;
+                --muted: #6b6762;
+                --line: #e4e0da;
+                --pill: #1f1f1f;
+                --pill-ink: #ffffff;
+                --gold: #cba56c;
+                --gold-deep: #a27635;
+                --hd-h: 4.5rem;
+                color-scheme: light;
+            }
+            :root[data-scheme="dark"] {
+                --bg: #121212;
+                --surface: #1c1c1c;
+                --card: #242322;
+                --ink: #ece9e4;
+                --muted: #a29d96;
+                --line: #2f2d2a;
+                --pill: #ece9e4;
+                --pill-ink: #1a1a1a;
+                color-scheme: dark;
+            }
+            @media (width >= 64rem) {
+                :root {
+                    --hd-h: 6.25rem;
+                }
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--ink);
+                background: var(--bg);
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                border: 0;
+                background: none;
+                padding: 0;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            ul {
+                padding: 0;
+                list-style: none;
+            }
+            .icon {
+                flex: none;
+                width: 1.25rem;
+                height: 1.25rem;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.75;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .wrap {
+                width: calc(100% - 1.875rem);
+                max-width: 116.4375rem;
+                margin: 0 auto;
+            }
+            @media (width >= 64rem) {
+                .wrap {
+                    width: calc(100% - 3.5rem);
+                }
+            }
+
+            /* ---------- The two headers ----------
+               The first lies on the picture, glass; the second waits above
+               the page and comes down when you scroll up. Both above the
+               menu's shade. */
+            .hd {
+                position: absolute;
+                top: 0;
+                left: 0;
+                z-index: 160;
+                width: 100%;
+                color: #fff;
+                background: rgb(40 40 40 / 0.25);
+                backdrop-filter: blur(45px);
+                -webkit-backdrop-filter: blur(45px);
+                box-shadow:
+                    0 1px 3px 0 rgb(0 0 0 / 0.1),
+                    0 1px 2px -5px rgb(0 0 0 / 0.1);
+            }
+            .hd-fixed {
+                position: fixed;
+                background: #1a1a1a;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                translate: 0 -105%;
+                transition: translate 0.3s ease;
+            }
+            .hd-fixed[data-shown="true"] {
+                translate: none;
+            }
+            .hd-row {
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: var(--hd-h);
+            }
+            .logo {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.6rem;
+                font-family: Georgia, "Times New Roman", serif;
+                font-size: 1.5rem;
+                letter-spacing: 0.08em;
+            }
+            .logo-sign {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                overflow: hidden;
+                height: 2.25rem;
+            }
+            .logo-sign svg {
+                width: auto;
+                height: 100%;
+            }
+            @media (width >= 64rem) {
+                .logo {
+                    font-size: 1.875rem;
+                }
+                .logo-sign {
+                    height: 3.25rem;
+                }
+            }
+
+            /* The titles: from 64rem, in the middle, each a cell as tall
+               as the header; the page you are on has a gold dot. */
+            .hd-nav {
+                display: none;
+            }
+            @media (width >= 64rem) {
+                .hd-nav {
+                    display: block;
+                    position: absolute;
+                    top: 0;
+                    left: 50%;
+                    translate: -50% 0;
+                    height: 100%;
+                }
+            }
+            @media (width >= 80rem) {
+                .hd-nav {
+                    position: static;
+                    translate: none;
+                }
+            }
+            .hd-nav ul,
+            .hd-nav li {
+                display: flex;
+                height: 100%;
+            }
+            .hd-nav a {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                height: 100%;
+                padding: 0.375rem 1.5rem 0;
+                font-weight: 700;
+                font-size: 0.8125rem;
+                letter-spacing: 0.09375rem;
+                white-space: nowrap;
+                transition: background 0.4s ease;
+            }
+            @media (width >= 96rem) {
+                .hd-nav a {
+                    padding: 0.375rem 2rem 0;
+                }
+            }
+            .hd-nav a[aria-current="page"]::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                translate: -50% 1.4375rem;
+                width: 4px;
+                height: 4px;
+                border-radius: 50%;
+                background: var(--gold);
+            }
+            @media (hover: hover) {
+                .hd-nav a:hover {
+                    background: rgb(30 30 30 / 0.85);
+                }
+            }
+
+            .hd-right {
+                display: flex;
+                align-items: center;
+                gap: 0.8125rem;
+            }
+            .book {
+                display: inline-flex;
+                align-items: center;
+                height: 2.5rem;
+                padding: 0 1rem;
+                border-radius: 999px;
+                font-weight: 500;
+                font-size: 0.9375rem;
+                color: #fff;
+                background: linear-gradient(45deg, var(--gold), var(--gold-deep));
+            }
+            .book .long {
+                display: none;
+            }
+            @media (width < 40rem) {
+                .book {
+                    display: none;
+                }
+            }
+            @media (width >= 64rem) {
+                .book .long {
+                    display: inline;
+                }
+                .book .short {
+                    display: none;
+                }
+            }
+            @media (hover: hover) {
+                .book:hover {
+                    background: var(--gold);
+                }
+            }
+
+            /* The button: the bars turn into a cross, the pill goes white. */
+            .menu-btn {
+                display: flex;
+                align-items: center;
+                height: 2.5rem;
+                padding: 0 0.9375rem 0 0.3125rem;
+                border-radius: 999px;
+                transition: background 0.15s;
+            }
+            .menu-icons {
+                display: grid;
+                place-items: center;
+                width: 2.25rem;
+                height: 2.25rem;
+            }
+            .menu-icons .icon {
+                grid-area: 1 / 1;
+                width: 1.625rem;
+                height: 1.625rem;
+                transition:
+                    opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+                    scale 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+                    rotate 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .menu-icons .bars {
+                color: var(--gold);
+            }
+            .menu-icons .cross {
+                color: #1f1f1f;
+                opacity: 0;
+                scale: 0.5;
+                rotate: -90deg;
+            }
+            .menu-btn[aria-expanded="true"] {
+                color: #1f1f1f;
+                background: #fff;
+            }
+            .menu-btn[aria-expanded="true"] .bars {
+                opacity: 0;
+                scale: 0.5;
+                rotate: 90deg;
+            }
+            .menu-btn[aria-expanded="true"] .cross {
+                opacity: 1;
+                scale: 1;
+                rotate: 0deg;
+            }
+            @media (width >= 64rem) {
+                .menu-btn {
+                    display: none;
+                }
+            }
+
+            /* ---------- The card ----------
+               From the top, 15px short of each side, in the middle, as tall
+               as what is in it; it grows from 95% and comes in, in 0.2s.
+               Below 64rem only. */
+            .card-menu {
+                --pg-sidebar-from: top;
+                --pg-sidebar-width: calc(100% - 1.875rem);
+                --pg-sidebar-align: center;
+                --pg-sidebar-top: calc(var(--hd-h) + 0.3125rem);
+                --pg-sidebar-shift: 0%;
+                --pg-sidebar-scale: 0.95;
+                --pg-sidebar-fade: 0;
+                --pg-sidebar-origin: top;
+                --pg-sidebar-duration: 0.2s;
+                --pg-sidebar-easing: cubic-bezier(0, 0, 0.2, 1);
+                --pg-sidebar-layer: 150;
+                max-height: calc(100dvh - var(--hd-h) - 1.25rem);
+                padding: 1.4375rem 0.9375rem 1.0625rem;
+                border-radius: 1rem;
+                background: var(--surface);
+                box-shadow:
+                    0 1px 3px 0 rgb(0 0 0 / 0.1),
+                    0 1px 2px -5px rgb(0 0 0 / 0.1);
+            }
+            :root[data-scheme="dark"] .card-menu {
+                outline: 1px solid var(--line);
+            }
+            /* The shade takes the same layer: under the header. */
+            .card-shade {
+                --pg-sidebar-layer: 150;
+            }
+            .card-nav {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.9375rem;
+            }
+            .card-nav a {
+                font-size: 1.25rem;
+                font-weight: 500;
+            }
+            .card-nav a[aria-current="page"] {
+                color: var(--gold-deep);
+            }
+            .card-buttons {
+                display: flex;
+                flex-direction: column;
+                gap: 0.4375rem;
+                margin-top: 1.1875rem;
+            }
+            .card-buttons a {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 0.625rem;
+                padding: 0.75rem 1.1875rem;
+                border-radius: 999px;
+                font-size: 0.875rem;
+                color: var(--pill-ink);
+                background: var(--pill);
+            }
+            @media (width >= 40rem) {
+                .card-nav {
+                    align-items: flex-start;
+                }
+                .card-buttons {
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                }
+            }
+
+            /* ---------- The page ---------- */
+            .hero {
+                display: grid;
+                align-content: end;
+                min-height: 100svh;
+                padding: calc(var(--hd-h) + 3rem) 0 4rem;
+                color: #fff;
+                background:
+                    linear-gradient(to top, rgb(0 0 0 / 0.6), transparent 60%),
+                    radial-gradient(45% 60% at 70% 35%, #d9b98455, transparent 70%),
+                    radial-gradient(30% 40% at 20% 70%, #6b4f2c66, transparent 70%),
+                    linear-gradient(135deg, #3a3129, #141210);
+            }
+            .hero small {
+                color: var(--gold);
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                font-size: 0.8rem;
+            }
+            .hero h1 {
+                max-width: 40rem;
+                margin-top: 0.5rem;
+                font-family: Georgia, "Times New Roman", serif;
+                font-weight: 400;
+                font-size: clamp(2.25rem, 6vw, 4.5rem);
+                line-height: 1.05;
+            }
+            .hero p {
+                margin-top: 1rem;
+                max-width: 30rem;
+                opacity: 0.85;
+            }
+            .intro {
+                padding: 4rem 0 2rem;
+            }
+            .intro h2 {
+                font-size: 1.5rem;
+                letter-spacing: -0.01em;
+            }
+            .intro p {
+                max-width: 48rem;
+                margin-top: 0.75rem;
+                color: var(--muted);
+            }
+            .intro code {
+                font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+                padding: 0.1em 0.35em;
+                border-radius: 0.3em;
+                background: var(--card);
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 1.25rem;
+            }
+            .row a,
+            .scheme {
+                font-size: 0.85rem;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+            }
+            .row [aria-current="true"] {
+                color: var(--bg);
+                background: var(--ink);
+                border-color: var(--ink);
+            }
+            .scheme {
+                display: inline-flex;
+                gap: 0.25rem;
+                margin-top: 1.25rem;
+                padding: 0.25rem;
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                border-radius: 999px;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--ink);
+            }
+            .cards {
+                display: grid;
+                gap: 1rem;
+                padding: 2rem 0 6rem;
+            }
+            @media (width >= 48rem) {
+                .cards {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+            .card {
+                display: grid;
+                align-content: end;
+                min-height: 22rem;
+                padding: 1.5rem;
+                border-radius: 1rem;
+                color: #fff;
+                background:
+                    linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 60%),
+                    linear-gradient(160deg, #8a6a42, #2a221a);
+            }
+            .card h3 {
+                font-family: Georgia, "Times New Roman", serif;
+                font-weight: 400;
+                font-size: 1.5rem;
+            }
+            .card p {
+                opacity: 0.8;
+                font-size: 0.9rem;
+            }
+            .foot {
+                padding: 2rem 0;
+                border-top: 1px solid var(--line);
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <header class="hd" aria-label="Header">
+            <div class="wrap hd-row">
+                <a href="#" class="logo"><span class="logo-sign"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#cba56c" stroke-width="1.5" /><path d="M11 12l9 17 9-17" fill="none" stroke="#cba56c" stroke-width="2.5" stroke-linejoin="round" /></svg></span>VEYLA</a>
+                <nav class="hd-nav" aria-label="Pages">
+                    <ul>
+                            <li><a href="#" aria-current="page">Homepage</a></li>
+                            <li><a href="#">About us</a></li>
+                            <li><a href="#">Treatments</a></li>
+                            <li><a href="#">Media</a></li>
+                            <li><a href="#">Contact</a></li>
+                    </ul>
+                </nav>
+                <div class="hd-right">
+                    <a href="#" class="book"><span class="long">Book an appointment</span><span class="short">Book now</span></a>
+                    <button type="button" class="menu-btn" data-pg-target-functions="toggle-menu"><span class="menu-icons"><svg class="icon bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7" /></svg><svg class="icon cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></span>Menu</button>
+                </div>
+            </div>
+        </header>
+        <header class="hd hd-fixed" aria-label="Header, again">
+            <div class="wrap hd-row">
+                <a href="#" class="logo"><span class="logo-sign"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#cba56c" stroke-width="1.5" /><path d="M11 12l9 17 9-17" fill="none" stroke="#cba56c" stroke-width="2.5" stroke-linejoin="round" /></svg></span>VEYLA</a>
+                <nav class="hd-nav" aria-label="Pages">
+                    <ul>
+                            <li><a href="#" aria-current="page">Homepage</a></li>
+                            <li><a href="#">About us</a></li>
+                            <li><a href="#">Treatments</a></li>
+                            <li><a href="#">Media</a></li>
+                            <li><a href="#">Contact</a></li>
+                    </ul>
+                </nav>
+                <div class="hd-right">
+                    <a href="#" class="book"><span class="long">Book an appointment</span><span class="short">Book now</span></a>
+                    <button type="button" class="menu-btn" data-pg-target-functions="toggle-menu"><span class="menu-icons"><svg class="icon bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7" /></svg><svg class="icon cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></span>Menu</button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="wrap">
+                    <small>Clinic of calm</small>
+                    <h1>Care that takes its time.</h1>
+                    <p>Made-up brand, made-up words: a page to hold a header and its menu.</p>
+                </div>
+            </section>
+
+            <section class="intro wrap">
+                <h2>A card from under the header</h2>
+                <p>
+                    On a phone, Menu drops a card from under the header instead of a drawer from the side. It is one
+                    <code>data-pg-sidebar</code> from the top, short of both sides and as tall as what is in it:
+                    <code>--pg-sidebar-from: top</code>, a width of <code>calc(100% - 1.875rem)</code>,
+                    <code>--pg-sidebar-align: center</code>, <code>--pg-sidebar-top</code> under the header; it grows
+                    from <code>--pg-sidebar-scale: 0.95</code> with <code>--pg-sidebar-fade: 0</code> and no travel.
+                    The header stays over the shade, so its button — the bars turn into a cross on
+                    <code>aria-expanded</code> — closes it too. Scroll down, then a little up: a second header comes
+                    down with the same button. That one is the page's own few lines, not the package's. On a
+                    computer the titles are cells as tall as the header; the page you are on has a gold dot.
+                </p>
+                <div class="row" aria-label="Scrolling">
+                    <a id="lenis-off" href="?">The browser's own scroll</a>
+                    <a id="lenis-on" href="?lenis">With Lenis</a>
+                </div>
+                <div class="row" aria-label="Scrollbar">
+                    <a id="bar-off" href="?">The browser's own bar</a>
+                    <a id="bar-on" href="?bar">With @plusguard/scrollbar</a>
+                </div>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                    <button type="button" data-scheme-choice="system">System</button>
+                    <button type="button" data-scheme-choice="light">Light</button>
+                    <button type="button" data-scheme-choice="dark">Dark</button>
+                </div>
+            </section>
+
+            <section class="cards wrap" aria-label="Treatments">
+                <article class="card"><h3>Consultation</h3><p>An hour, not ten minutes.</p></article>
+                <article class="card"><h3>Treatment</h3><p>Planned with you, step by step.</p></article>
+                <article class="card"><h3>Aftercare</h3><p>We call you; you don't chase us.</p></article>
+                <article class="card"><h3>Second opinion</h3><p>Bring your files, we read them.</p></article>
+                <article class="card"><h3>Family visits</h3><p>One appointment for all.</p></article>
+                <article class="card"><h3>Online</h3><p>From your sofa, when it suits.</p></article>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <div class="wrap">© Veyla — a made-up brand for an example. <a href="../../">← All sidebars</a></div>
+        </footer>
+
+        <!-- ========== The card: below 64rem ========== -->
+        <nav class="card-menu" aria-label="Menu" data-pg-target="menu" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent>
+            <div data-pg-sidebar-main>
+                <ul class="card-nav">
+                    <li><a href="#" aria-current="page">Homepage</a></li>
+                    <li><a href="#">About us</a></li>
+                    <li><a href="#">Treatments</a></li>
+                    <li><a href="#">Media</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+                <div class="card-buttons">
+                    <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg> Telephone service</a>
+                    <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l1.3-3.9A8 8 0 1 1 7.7 19.3L3 20" /></svg> Message a representative</a>
+                </div>
+            </div>
+        </nav>
+        <div class="card-shade" data-pg-target="menu" data-pg-target-active="false" data-pg-target-functions="close-menu" data-pg-sidebar-backdrop></div>
+
+        <script>
+            // The second header: down the page and scrolling up, it comes;
+            // scrolling down or near the top, it goes. The page's own.
+            (() => {
+                const header = document.querySelector(".hd-fixed");
+                let last = scrollY;
+                const check = () => {
+                    const now = scrollY;
+                    header.dataset.shown = String(now < last && now >= 25);
+                    last = now;
+                };
+                addEventListener("scroll", check, { passive: true });
+            })();
+        </script>
+        <script type="module">
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
+            import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+
+            // ?bar: one bar for the page, one beside each panel's main floor.
+            const strip = (scrolls) =>
+                `<div data-pg-scrollbar="${scrolls}"><div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div></div>`;
+            if (query.has("bar")) {
+                document.body.insertAdjacentHTML("afterbegin", strip(""));
+                document.querySelectorAll("[data-pg-sidebar-main]").forEach((main) => {
+                    const panel = main.closest("[data-pg-sidebar]");
+                    main.id ||= `${panel.getAttribute("data-pg-target").split(" ")[0]}-main`;
+                    main.insertAdjacentHTML("afterend", strip(`#${main.id}`));
+                });
+            }
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true, autoToggle: true });
+            }
+
+            initSidebar(); // first: a sidebar the address opens is on its side
+            initTargetFunctions();
+
+            if (query.has("bar")) {
+                const { initScrollbar } = await import("https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/dist/index.js");
+                initScrollbar();
+            }
+
+
+            // The switches keep the rest of the address.
+            const link = (id, key, on) => {
+                const next = new URLSearchParams(query);
+                if (on) next.set(key, "");
+                else next.delete(key);
+                const a = document.getElementById(id);
+                a.href = "?" + next.toString().replace(/=(&|$)/g, "$1");
+                if (query.has(key) === on) a.setAttribute("aria-current", "true");
+            };
+            link("lenis-off", "lenis", false);
+            link("lenis-on", "lenis", true);
+            link("bar-off", "bar", false);
+            link("bar-on", "bar", true);
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,662 @@
+<!doctype html>
+<!-- A custom menu: a whole system on one page — a header and one menu for
+     every size: the whole screen, in two halves that drop from the top at
+     their own pace. Made-up brand and content. Open by double-clicking:
+     the modules load from jsDelivr. ?lenis and ?bar as on the main example. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Tidewell — sidebar custom menu</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <style>
+            :root {
+                --bg: #ffffff;
+                --ink: #000000;
+                --muted: #6b6b6b;
+                --line: #e7e7e7;
+                --surface: #ffffff;
+                --blue: #184eac;
+                --green: #21ce99;
+                --orange: #ff9d68;
+                --yellow: #fff8a4;
+                --peach: #ffd4a5;
+                --drop: cubic-bezier(0.68, 0.18, 0.41, 0.99);
+                color-scheme: light;
+            }
+            :root[data-scheme="dark"] {
+                --bg: #0e0e10;
+                --ink: #f2f2f2;
+                --muted: #9a9aa2;
+                --line: #2a2a2e;
+                --surface: #18181b;
+                color-scheme: dark;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--ink);
+                background: var(--bg);
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                border: 0;
+                background: none;
+                padding: 0;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            ul {
+                padding: 0;
+                list-style: none;
+            }
+            .wrap {
+                width: calc(100% - 2.5rem);
+                max-width: 93.75rem;
+                margin: 0 auto;
+            }
+            @media (width >= 64rem) {
+                .wrap {
+                    width: calc(100% - 6.25rem);
+                }
+            }
+
+            /* ---------- The header ----------
+               Over the menu: its logo turns white and its button turns
+               into a close while the menu is open. On a computer it goes
+               as you scroll down and comes back as you scroll up. */
+            .hd {
+                position: fixed;
+                inset: 0 0 auto;
+                z-index: 200;
+                pointer-events: none;
+                transition: translate 0.2s ease-in-out;
+            }
+            .hd-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 5rem;
+            }
+            .hd-row > * {
+                pointer-events: auto;
+            }
+            .logo {
+                font-weight: 700;
+                font-size: 1.125rem;
+                letter-spacing: -0.01em;
+                transition: color 0.85s;
+            }
+            .hd-right {
+                display: flex;
+                align-items: center;
+                gap: 1.5rem;
+            }
+            .hd-nav {
+                display: none;
+                gap: 2rem;
+                font-size: 0.95rem;
+                transition:
+                    opacity 0.3s,
+                    visibility 0.3s;
+            }
+            .hd-nav a {
+                transition: color 0.3s;
+            }
+            /* The button: round and green; open, a square, orange, and its
+               two lines cross. */
+            .k-toggle {
+                display: grid;
+                place-content: center;
+                gap: 3px;
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 50%;
+                background: var(--green);
+                transition:
+                    border-radius 0.3s ease,
+                    background-color 0.5s ease 0.2s;
+            }
+            .k-toggle span {
+                display: block;
+                width: 1.1875rem;
+                height: 2px;
+                background: #000;
+                transition: translate 1s ease, rotate 1s ease;
+            }
+            .k-toggle[aria-expanded="true"] {
+                border-radius: 0;
+                background: var(--orange);
+            }
+            .k-toggle[aria-expanded="true"] span:first-child {
+                translate: 0 2.5px;
+                rotate: -45deg;
+            }
+            .k-toggle[aria-expanded="true"] span:last-child {
+                translate: 0 -2.5px;
+                rotate: 45deg;
+            }
+            body:has(.kmenu[data-pg-target-active="true"]) .logo {
+                color: #fff;
+            }
+            body:has(.kmenu[data-pg-target-active="true"]) .hd-nav {
+                opacity: 0;
+                visibility: hidden;
+            }
+            @media (width >= 48rem) {
+                .hd-row {
+                    height: 7.5rem;
+                }
+                .k-toggle {
+                    gap: 6px;
+                    width: 3.75rem;
+                    height: 3.75rem;
+                }
+                .k-toggle span {
+                    width: 1.6875rem;
+                }
+                .k-toggle[aria-expanded="true"] span:first-child {
+                    translate: 0 4px;
+                }
+                .k-toggle[aria-expanded="true"] span:last-child {
+                    translate: 0 -4px;
+                }
+            }
+            @media (width >= 64rem) {
+                .hd[data-hd="hidden"]:not(:has(:focus-visible)) {
+                    translate: 0 -100%;
+                }
+                .hd-nav {
+                    display: flex;
+                }
+            }
+            @media (hover: hover) {
+                .k-toggle:hover {
+                    border-radius: 0;
+                }
+                .hd-nav a:hover {
+                    color: var(--blue);
+                }
+            }
+
+            /* ---------- The page ---------- */
+            .hero {
+                display: grid;
+                align-content: center;
+                min-height: 100svh;
+                padding: 8rem 0 4rem;
+            }
+            .hero h1 {
+                max-width: 58rem;
+                font-size: clamp(2.5rem, 8vw, 6.5rem);
+                line-height: 1;
+                letter-spacing: -0.04em;
+                font-weight: 600;
+            }
+            .hero h1 em {
+                font-style: normal;
+                color: var(--blue);
+            }
+            :root[data-scheme="dark"] .hero h1 em {
+                color: var(--orange);
+            }
+            .hero p {
+                margin-top: 1.5rem;
+                max-width: 32rem;
+                color: var(--muted);
+                font-size: 1.125rem;
+            }
+            .intro {
+                padding: 2rem 0;
+                border-top: 1px solid var(--line);
+            }
+            .intro h2 {
+                font-size: 1.5rem;
+                letter-spacing: -0.01em;
+            }
+            .intro p {
+                max-width: 46rem;
+                margin-top: 0.75rem;
+                color: var(--muted);
+            }
+            .intro code {
+                font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+                padding: 0.1em 0.35em;
+                border-radius: 0.3em;
+                background: color-mix(in srgb, var(--ink) 8%, transparent);
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 1.25rem;
+            }
+            .row a,
+            .scheme {
+                font-size: 0.85rem;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+            }
+            .row [aria-current="true"] {
+                color: var(--bg);
+                background: var(--ink);
+                border-color: var(--ink);
+            }
+            .scheme {
+                display: inline-flex;
+                gap: 0.25rem;
+                margin-top: 1.25rem;
+                padding: 0.25rem;
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                border-radius: 999px;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--ink);
+            }
+            .works {
+                display: grid;
+                gap: 1.25rem;
+                padding: 3rem 0 6rem;
+            }
+            @media (width >= 48rem) {
+                .works {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            .work {
+                display: grid;
+                align-content: end;
+                min-height: 24rem;
+                padding: 1.5rem;
+                color: #000;
+                background: var(--c);
+            }
+            .work h3 {
+                font-size: 1.5rem;
+                letter-spacing: -0.02em;
+            }
+            .foot {
+                padding: 2rem 0;
+                border-top: 1px solid var(--line);
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+
+            /* ---------- The menu ----------
+               One for every size: --pg-target-stay-closed: false. The
+               panel itself does not move — its two halves do, from the
+               top: opening, the left in 1s, the right in 0.5s after 0.1s;
+               closing, the right first. Its one floor, main, holds the two
+               halves; each scrolls on its own. Below 64rem only the right
+               half, the whole width. Under the header: the logo and the
+               button stay over it. */
+            .kmenu {
+                --pg-target-stay-closed: false;
+                --pg-sidebar-from: top;
+                --pg-sidebar-height: 100dvh;
+                --pg-sidebar-shift: 0%;
+                --pg-sidebar-duration: 0.6s;
+                --pg-sidebar-layer: 150;
+                color: #fff;
+                background: transparent;
+            }
+            .kmenu > [data-pg-sidebar-main] {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                overflow: hidden;
+            }
+            .k-half {
+                min-height: 0;
+                overflow: hidden auto;
+                overscroll-behavior: contain;
+                background: var(--blue);
+                translate: 0 -150%;
+            }
+            .k-left {
+                display: none;
+                align-content: end;
+                justify-items: end;
+                padding: 0 1.875rem 1.875rem 0;
+                transition: translate 0.5s var(--drop) 0.1s;
+            }
+            .k-right {
+                padding: 7.5rem 1.25rem 3rem;
+                transition: translate 0.5s var(--drop);
+            }
+            .kmenu[data-pg-target-active="true"] .k-half {
+                translate: 0 0;
+            }
+            .kmenu[data-pg-target-active="true"] .k-left {
+                transition: translate 1s var(--drop);
+            }
+            .kmenu[data-pg-target-active="true"] .k-right {
+                transition: translate 0.5s ease-in-out 0.1s;
+            }
+            @media (width >= 64rem) {
+                .kmenu > [data-pg-sidebar-main] {
+                    grid-template-columns: 1fr 1fr;
+                }
+                .k-left {
+                    display: grid;
+                }
+                .k-right {
+                    padding: 9.375rem 1.25rem 3rem;
+                }
+            }
+
+            .k-contact {
+                width: 100%;
+                max-width: 47.375rem;
+                padding-left: 6.25rem;
+            }
+            .k-contact p,
+            .k-mail {
+                display: inline-block;
+                padding: 0.5rem 0;
+                font-size: 0.9375rem;
+            }
+            .k-mail {
+                text-decoration: underline 1px solid var(--orange);
+                text-underline-position: under;
+            }
+            .k-social {
+                display: flex;
+                gap: 0.9375rem;
+                margin-top: 1.5rem;
+            }
+            .k-social a {
+                display: grid;
+                place-items: center;
+                width: 3.875rem;
+                height: 3.875rem;
+                border-radius: 50%;
+                color: var(--blue);
+                background: var(--peach);
+            }
+            .k-social svg {
+                width: 1.125rem;
+                height: 1.125rem;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .k-big a {
+                display: inline-block;
+                font-size: clamp(2.5rem, 7vw, 5rem);
+                line-height: 1.15;
+                letter-spacing: -0.03em;
+                transition: color 0.6s ease;
+            }
+            .k-small {
+                display: grid;
+                gap: 0.625rem;
+                padding-top: 2.5rem;
+            }
+            .k-small a {
+                display: inline-flex;
+                align-items: center;
+                gap: 1.1875rem;
+                font-size: clamp(1.5rem, 4vw, 2.5rem);
+                line-height: 1.25;
+                transition: color 0.6s ease;
+            }
+            /* The arrow comes in beside a link under the mouse. */
+            .k-small svg {
+                display: none;
+                width: 3.5rem;
+                height: 3.5rem;
+                fill: none;
+                stroke: var(--yellow);
+                stroke-width: 2;
+                stroke-linecap: round;
+                opacity: 0;
+                translate: 5px 6px;
+                transition:
+                    opacity 0.6s ease,
+                    translate 0.6s ease;
+            }
+            @media (hover: hover) and (width >= 64rem) {
+                .k-small svg {
+                    display: block;
+                }
+                .k-big a:hover,
+                .k-small a:hover {
+                    color: var(--yellow);
+                }
+                .k-small a:hover svg {
+                    opacity: 1;
+                    translate: 20px 6px;
+                }
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- The header: over the menu. One button, toggle-kmenu, on every
+             size; its aria-expanded draws the close. -->
+        <header class="hd" data-hd="shown">
+            <div class="wrap hd-row">
+                <a href="#" class="logo">tidewell</a>
+                <div class="hd-right">
+                    <nav class="hd-nav" aria-label="Main">
+                        <a href="#">About us</a>
+                        <a href="#">Services</a>
+                        <a href="#">Journal</a>
+                        <a href="#">Contact</a>
+                    </nav>
+                    <button type="button" class="k-toggle" aria-label="Menu" data-pg-target-functions="toggle-kmenu">
+                        <span></span><span></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero wrap">
+                <h1>We make brands people <em>remember</em>.</h1>
+                <p>Made-up studio, made-up words: a page to hold a header and one menu for every size.</p>
+            </section>
+
+            <section class="intro wrap">
+                <h2>Two halves, two paces</h2>
+                <p>
+                    Press the round button. The menu is one panel — <code>--pg-sidebar-shift: 0%</code>, it does not
+                    move itself — and its two halves drop from the top: the left in 1s, the right in 0.5s after 0.1s;
+                    going, the right leaves first. Below 64rem only the right half, the whole screen. It opens on every
+                    size: <code>--pg-target-stay-closed: false</code>. The header stays over it, its logo white, its
+                    button a close.
+                </p>
+                <div class="row" aria-label="Scrolling">
+                    <a id="lenis-off" href="?">The browser's own scroll</a>
+                    <a id="lenis-on" href="?lenis">With Lenis</a>
+                </div>
+                <div class="row" aria-label="Scrollbar">
+                    <a id="bar-off" href="?">The browser's own bar</a>
+                    <a id="bar-on" href="?bar">With @plusguard/scrollbar</a>
+                </div>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                    <button type="button" data-scheme-choice="system">System</button>
+                    <button type="button" data-scheme-choice="light">Light</button>
+                    <button type="button" data-scheme-choice="dark">Dark</button>
+                </div>
+            </section>
+
+            <section class="works wrap" aria-label="Work">
+                <article class="work" style="--c: var(--peach)"><h3>A bakery, rebranded</h3></article>
+                <article class="work" style="--c: var(--green)"><h3>A bike shop, online</h3></article>
+                <article class="work" style="--c: var(--yellow)"><h3>A festival, on every wall</h3></article>
+                <article class="work" style="--c: var(--orange)"><h3>A clinic, made calm</h3></article>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <div class="wrap">© Tidewell — a made-up studio for an example. <a href="../../">← All sidebars</a></div>
+        </footer>
+
+        <!-- ========== The menu ========== -->
+        <nav
+            class="kmenu"
+            aria-label="Menu"
+            data-pg-target="kmenu"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+            data-pg-sidebar
+            data-lenis-prevent
+        >
+            <div data-pg-sidebar-main>
+                <div class="k-half k-left">
+                    <div class="k-contact">
+                        <p>Harbour Street 12, Old Town</p><br />
+                        <a class="k-mail" href="#">hello@tidewell.example</a>
+                        <ul class="k-social">
+                            <li><a href="#" aria-label="Photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M16.5 7.5v.01" /></svg></a></li>
+                            <li><a href="#" aria-label="Work profile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 0 0-4 0" /></svg></a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="k-half k-right">
+                    <ul class="k-big">
+                        <li><a href="#">About us</a></li>
+                        <li><a href="#">Services</a></li>
+                        <li><a href="#">Journal</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                    <ul class="k-small">
+                        <li><a href="#">Branding <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a></li>
+                        <li><a href="#">Web design <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a></li>
+                        <li><a href="#">Social media <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a></li>
+                        <li><a href="#">Photo and video <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <script type="module">
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
+            import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.0/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+
+            // ?bar: one bar for the page, one beside each panel's main floor.
+            const strip = (scrolls) =>
+                `<div data-pg-scrollbar="${scrolls}"><div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div></div>`;
+            if (query.has("bar")) {
+                document.body.insertAdjacentHTML("afterbegin", strip(""));
+                document.querySelectorAll("[data-pg-sidebar-main]").forEach((main) => {
+                    const panel = main.closest("[data-pg-sidebar]");
+                    main.id ||= `${panel.getAttribute("data-pg-target").split(" ")[0]}-main`;
+                    main.insertAdjacentHTML("afterend", strip(`#${main.id}`));
+                });
+            }
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true, autoToggle: true });
+            }
+
+            initSidebar(); // first: a sidebar the address opens is on its side
+            initTargetFunctions();
+
+            if (query.has("bar")) {
+                const { initScrollbar } = await import("https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.3/dist/index.js");
+                initScrollbar();
+            }
+
+            // The header: going down it goes, going up it comes back — on a
+            // computer; on a phone it stays. The page's, not the package's.
+            const header = document.querySelector(".hd");
+            let last = scrollY;
+            const place = () => {
+                const y = scrollY;
+                if (y !== last) header.dataset.hd = y > last && y > 80 ? "hidden" : "shown";
+                last = y;
+            };
+            addEventListener("scroll", place, { passive: true });
+
+            // The switches keep the rest of the address.
+            const link = (id, key, on) => {
+                const next = new URLSearchParams(query);
+                if (on) next.set(key, "");
+                else next.delete(key);
+                const a = document.getElementById(id);
+                a.href = "?" + next.toString().replace(/=(&|$)/g, "$1");
+                if (query.has(key) === on) a.setAttribute("aria-current", "true");
+            };
+            link("lenis-off", "lenis", false);
+            link("lenis-on", "lenis", true);
+            link("bar-off", "bar", false);
+            link("bar-on", "bar", true);
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>
