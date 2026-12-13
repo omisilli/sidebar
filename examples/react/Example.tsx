@@ -1,10 +1,14 @@
 "use client";
 
-import { Fragment, useEffect, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { ReactLenis } from "lenis/react";
+import "lenis/dist/lenis.css";
 import { initSidebar } from "@plusguard/sidebar";
 import { initTargetFunctions } from "@plusguard/target-functions";
+import { initScrollbar } from "@plusguard/scrollbar";
 import "@plusguard/target-functions/index.css";
 import "@plusguard/sidebar/index.css";
+import "@plusguard/scrollbar/index.css";
 
 /*
  * Mount once, high in the tree: the sidebar's side first, so a sidebar the
@@ -735,5 +739,259 @@ function LanguagePanel() {
                 </ul>
             </div>
         </section>
+    );
+}
+
+/* ---------------------------------------------------------------------
+ * The example page, as the static one: ?lenis for Lenis, ?bar for
+ * @plusguard/scrollbar, together or apart. They are read once the page is
+ * on screen, and the page is drawn only then.
+ * ------------------------------------------------------------------- */
+
+function useQuery(): URLSearchParams | null {
+    const [query, setQuery] = useState<URLSearchParams | null>(null);
+    useEffect(() => setQuery(new URLSearchParams(location.search)), []);
+    return query;
+}
+
+const keep = (query: URLSearchParams) => query.toString().replace(/=(&|$)/g, "$1");
+
+function Switch({ query, name, on, children }: { query: URLSearchParams; name: string; on: boolean; children: ReactNode }) {
+    const next = new URLSearchParams(query);
+    if (on) next.set(name, "");
+    else next.delete(name);
+    return (
+        <a href={`?${keep(next)}`} aria-current={query.has(name) === on ? "true" : undefined}>
+            {children}
+        </a>
+    );
+}
+
+/*
+ * ?bar: one bar for the page, and one in each panel beside its main floor.
+ * In a site of your own write the strip in the JSX, as at the top of this
+ * file; here the panels are the same with and without it, so the strips go
+ * in once the page is drawn — the panels never render again — and come out
+ * as it goes.
+ */
+function PanelBars() {
+    useEffect(() => {
+        const strip = (scrolls: string) => {
+            const el = document.createElement("div");
+            el.setAttribute("data-pg-scrollbar", scrolls);
+            el.innerHTML = "<div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>";
+            return el;
+        };
+        const added = [...document.querySelectorAll<HTMLElement>("[data-pg-sidebar-main]")].map((main) => {
+            const panel = main.closest("[data-pg-sidebar]");
+            main.id ||= `${panel?.getAttribute("data-pg-target")?.split(" ")[0]}-main`;
+            const el = strip(`#${main.id}`);
+            main.after(el);
+            return el;
+        });
+        const stop = initScrollbar();
+        return () => {
+            stop();
+            added.forEach((el) => el.remove());
+        };
+    }, []);
+    return null;
+}
+
+const MENUS: { name: string; text: ReactNode }[] = [
+    {
+        name: "skyfield",
+        text: "A header over the hero that frosts under the mouse and comes back as you scroll up. On a computer, a panel from the left: titles that change their links under the mouse, social links and the language at the bottom. On a phone, the whole screen, step by step.",
+    },
+    {
+        name: "velmo",
+        text: "A furniture shop, dark. On a computer, the whole screen in columns: a rail with the close, the categories, the products of the one under the mouse, and a picture that changes with them — the columns come in one after another. On a phone, the whole screen, step by step.",
+    },
+    {
+        name: "tidewell",
+        text: "A studio's menu, one for every size: the whole screen in two halves that drop from the top at their own pace — the left in 1s, the right in 0.5s. A round button that turns into a close; below 64rem only the right half.",
+    },
+    {
+        name: "polyra",
+        text: "A plastics maker's header with two menus under the mouse — Sheets and Pipes, each with its photo — and one shade darkening the page behind both, so going from one to the other does not blink it. A ▾ beside each for a tablet and the keyboard; the phone's sidebars below 64rem.",
+    },
+    {
+        name: "merrow",
+        text: "One menu, two ways: on a computer a dark column down the left, always there, the page beside it; on a phone the very same element is a drawer from the right, with contact cards. No new attribute — the page's CSS shows the sidebar from 64rem, where the package keeps it closed.",
+    },
+    {
+        name: "greenrow",
+        text: (
+            <>
+                A shop&apos;s category menu with no script on a computer: each panel inside its title&apos;s{" "}
+                <code>&lt;li&gt;</code>, so <code>:hover</code> and <code>:focus-within</code> keep title and panel one
+                place. The page&apos;s own underline gives way to the title under the mouse. On a phone, each category a
+                sidebar step with its showcases.
+            </>
+        ),
+    },
+    {
+        name: "veyla",
+        text: "A glass header over the first picture; on a phone, a card that drops from under it instead of a drawer: one sidebar from the top, short of both sides, as tall as what is in it, growing from 95%. The header stays over its shade; a second one comes down as you scroll up.",
+    },
+    {
+        name: "marlow",
+        text: "A logo hanging like a tag over a header in two floors. Lists that open with CSS alone and wait a little: an empty strip under each title, visibility in the fade. A language list that closes as the mouse leaves. On a phone, steps with a grey head and a language screen from the top.",
+    },
+    {
+        name: "pantra",
+        text: "A shop's header in three floors: service links; search, account, orders and cart, whose boxes open under the mouse with CSS alone; categories with panels. On a phone the bar stays, the search scrolls away, and the drawer from the left keeps sign in, orders and cart in its down floor, always in sight.",
+    },
+];
+
+/* The custom menus are plain HTML pages beside the static example — at
+   /menus/<name>/ when that folder is served — opened with this page's
+   Lenis and scrollbar choice. */
+export function CustomMenus({ query }: { query: URLSearchParams }) {
+    const choice = keep(query);
+    return (
+        <ul className="demo">
+            {MENUS.map(({ name, text }) => (
+                <li key={name}>
+                    <div>
+                        <code>{name}</code>
+                        <p>{text}</p>
+                    </div>
+                    <a className="btn" href={`/menus/${name}/${choice ? `?${choice}` : ""}`} target="_blank" rel="noopener">
+                        Open ↗
+                    </a>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+export default function Example() {
+    const query = useQuery();
+    if (!query) return null;
+    const bar = query.has("bar");
+
+    return (
+        <>
+            {/* autoToggle: Lenis stops by itself while a panel locks the page. */}
+            {query.has("lenis") && <ReactLenis root options={{ autoRaf: true, autoToggle: true }} />}
+            {bar && (
+                <div data-pg-scrollbar="">
+                    <div data-pg-scrollbar-grip>
+                        <div data-pg-scrollbar-thumb />
+                    </div>
+                </div>
+            )}
+
+            <header className="bar">
+                <button className="btn" data-pg-target-functions="open-grow">
+                    ☰ Menu
+                </button>
+                <span className="brand">sidebar</span>
+                <button className="btn" data-pg-target-functions="open-floors">
+                    Floors
+                </button>
+            </header>
+
+            <main>
+                <h1>Sidebars, floor by floor.</h1>
+                <p className="lead">
+                    Every sidebar here is one panel — <code>data-pg-sidebar</code> — with other settings. Opening and
+                    closing are left to <code>@plusguard/target-functions</code>; this package only says where the panel
+                    is, how it comes, and how its floors are laid.
+                </p>
+
+                <div className="row" aria-label="Scrolling">
+                    <Switch query={query} name="lenis" on={false}>
+                        The browser&apos;s own scroll
+                    </Switch>
+                    <Switch query={query} name="lenis" on>
+                        With Lenis
+                    </Switch>
+                </div>
+                <div className="row" aria-label="Scrollbar">
+                    <Switch query={query} name="bar" on={false}>
+                        The browser&apos;s own bar
+                    </Switch>
+                    <Switch query={query} name="bar" on>
+                        With @plusguard/scrollbar
+                    </Switch>
+                </div>
+
+                <h2>Three floors: up, main, down</h2>
+                <p className="lead">
+                    A panel is the screen&apos;s height and has three floors. <code>-up</code> stays at the top,{" "}
+                    <code>-down</code> stays at the bottom, and only <code>-main</code>, between them, scrolls. Up and
+                    down are as tall as what is in them; main takes the rest.
+                </p>
+                <Floors />
+                <h3 className="sub">Why floors</h3>
+                <ul className="tips">
+                    <li>
+                        <strong>What you need is always in reach.</strong> The close, the back row, the title, the total
+                        and its button never scroll away — no one scrolls a long menu to find the way out, or a long form
+                        to find &quot;Book now&quot;.
+                    </li>
+                    <li>
+                        <strong>One skeleton for every kind.</strong> A menu, a cart, a filter, a booking form, a
+                        language picker — the same three floors. A kind is where you put things and a few variables, so
+                        there is nothing new to learn, for a person or for a model writing it.
+                    </li>
+                    <li>
+                        <strong>A floor left out takes no room.</strong> Only <code>-main</code>: all of it scrolls.{" "}
+                        <code>-up</code> + <code>-main</code>: the top stays. Add <code>-down</code>: the bottom stays
+                        too. Something that should scroll with the list goes inside <code>-main</code>.
+                    </li>
+                    <li>
+                        <strong>Nothing measured.</strong> The floors are a grid: no fixed heights, no script working out
+                        what is left for the list. A longer title or a second button just takes its room.
+                    </li>
+                    <li>
+                        <strong>The scroll stays inside.</strong> Main scrolls on its own; the page behind does not move
+                        — the panel&apos;s scroll lock, and <code>data-lenis-prevent</code> under Lenis. With{" "}
+                        <code>?bar</code>, <code>@plusguard/scrollbar</code>&apos;s bar runs along main alone, never over
+                        up or down.
+                    </li>
+                    <li>
+                        <strong>The bottom stays on a phone.</strong> The panel is <code>100dvh</code> tall: as the
+                        browser&apos;s address bar comes and goes, the bottom floor stays on the screen.
+                    </li>
+                </ul>
+
+                <h2>Kinds</h2>
+                <p className="lead">
+                    A phone&apos;s menu has no place on a computer: from 64rem on, a sidebar stays closed —{" "}
+                    <code>--pg-target-stay-closed: true</code>. No button opens it there, and one open as the window
+                    widens really closes: the page is free again and its backdrop goes. A sidebar that belongs on a
+                    computer too sets it to <code>false</code> — here the booking form. The switch sets it for every
+                    sidebar on this page.
+                </p>
+                <Kinds />
+
+                <h2>Custom menus</h2>
+                <p className="lead">
+                    Whole systems, each on its own page — a header, the phone&apos;s menu and the computer&apos;s,
+                    together. Widen and narrow the window: the right one opens at each size, the other stays closed. Each
+                    opens in a new tab, with this page&apos;s Lenis and scrollbar choice.
+                </p>
+                <CustomMenus query={query} />
+
+                <h2>Things to notice</h2>
+                <ul className="tips">
+                    <li>Open one and scroll: the page behind stays where it is — with Lenis too.</li>
+                    <li>Escape closes the one opened last: a step before its menu.</li>
+                    <li>Below 64rem, open a menu and widen the window: it closes, and the page scrolls again.</li>
+                    <li>
+                        With <code>?bar</code> and a mouse, the bar in a panel runs between its top and bottom floors.
+                    </li>
+                    <li>Ask your system for reduced motion: they show and go, nothing travels.</li>
+                </ul>
+
+                <div className="filler">↓ the page goes on, to have something to keep still</div>
+            </main>
+
+            <Sidebars />
+            {bar && <PanelBars />}
+        </>
     );
 }

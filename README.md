@@ -501,10 +501,11 @@ value — `data-pg-sidebar-up=""` — as JSX writes `"true"` for a bare one.
 
 See [`examples/react/Example.tsx`](examples/react/Example.tsx): the
 floors, named, and the six kinds with the switch that opens them on a
-computer too. A plain HTML version is in
-[`examples/static/index.html`](examples/static/index.html) — the same, with
-`?lenis` in its address for Lenis and `?bar` for scrollbar, together or
-apart.
+computer too — the same page as
+[`examples/static/index.html`](examples/static/index.html), with its texts,
+the custom menus' list and `?lenis` in its address for Lenis and `?bar`
+for scrollbar, together or apart. The custom menus themselves are plain
+HTML pages, in `examples/static/menus/`.
 
 ## Notes
 
